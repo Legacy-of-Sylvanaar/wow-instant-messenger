@@ -120,12 +120,6 @@ local getSearchBox = function()
 
 	box.searchResults = {};
 
-	local clearResults = function ()
-		for key in pairs(box.searchResults) do
-			box.searchResults[key] = nil
-		end
-	end;
-
 	-- do search
 	local doSearch = function (searchText)
 		searchText = searchText:upper();
@@ -171,24 +165,8 @@ local getSearchBox = function()
 
 				if not found[category] then
 					found[category] = true;
-					local catInit = _G.CreateSettingsListSearchCategoryInitializer(category._category);
+					local catInit = _G.Settings.CreateElementInitializer("WIM3SettingsListSearchCategoryTemplate", { category = category._category });
 					table.insert(list, catInit);
-
-					-- catInit.OnClick = function(self, ...)
-					-- 	local initializer = self:GetElementData();
-					-- 	local data = initializer:GetData();
-
-					-- 	-- make sure all parents are expanded.
-					-- 	local parent = initializer._category._category;
-					-- 	utils.debug.dump(parent:GetID());
-					-- 	while parent do
-					-- 		parent:SetExpanded(true);
-					-- 		parent = parent:GetParentCategory();
-					-- 		utils.debug.dump(parent and parent:GetID());
-					-- 	end
-
-					-- 	catInit:_OnClick(...);
-					-- end
 				end
 
 				table.insert(list, match.initializer);
@@ -254,31 +232,6 @@ if (USE_CUSTOM_LAYOUT) then
 		else
 			getSearchBox():Hide();
 			_G.SettingsPanel.SearchBox:Show();
-		end
-	end);
-
-	-- Hook SelectCategory in order to expand categories.
-	_G.hooksecurefunc(_G.SettingsPanel, "SelectCategory", function(self, category, force, calledFromWIM)
-		-- Only handle WIM categories if this call is not coming from WIM itself.
-		if not calledFromWIM and isWIMCategory(category) then
-			local list = _G.SettingsPanel.CategoryList;
-			list:SetCategorySet(category:GetCategorySet());
-
-			local found = list:GetCategory(category:GetID());
-
-			local parent = category:GetParentCategory();
-			while parent do
-				local found = list:GetCategory(parent:GetID());
-				if found then
-					found:SetExpanded(true);
-					parent = parent:GetParentCategory();
-				end
-			end
-
-			if found then
-				list:CreateCategories();
-				_G.SettingsPanel:SelectCategory(category, true, true);
-			end
 		end
 	end);
 end
@@ -352,6 +305,29 @@ do
 		end
 
 		return Iterator, nil, index;
+	end
+end
+
+_G.WIM3SettingsListSearchCategoryMixin = {}; _G.CreateFromMixins(_G.SettingsListSearchCategoryMixin);
+do
+	function _G.WIM3SettingsListSearchCategoryMixin:OnClick(button, buttonName, down)
+		local initializer = self:GetElementData();
+		local data = initializer:GetData();
+		local category = data.category;
+
+		local list = _G.SettingsPanel.CategoryList;
+		list:SetCategorySet(category:GetCategorySet());
+
+		local parent = category:GetParentCategory();
+		while parent do
+			local found = list:GetCategory(parent:GetID());
+			if found then
+				found:SetExpanded(true);
+				parent = parent:GetParentCategory();
+			end
+		end
+
+		_G.Settings.OpenToCategory(category:GetID());
 	end
 end
 
