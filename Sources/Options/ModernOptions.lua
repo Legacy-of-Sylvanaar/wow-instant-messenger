@@ -4,6 +4,7 @@ local _G = _G;
 local table = table;
 local string = string;
 local pairs = pairs;
+local ipairs = ipairs;
 local tostring = tostring;
 local tonumber = tonumber;
 local select = select;
@@ -254,7 +255,7 @@ local function makeSituationHolder(winType)
                 _G.PlaySound(856);
                 data.stateTbl.state = self.state;
                 options.DebugSetting("modern", winType..".situation", self.state);
-                options.NotifyModernSettings();
+                -- options.NotifyModernSettings();
             end);
         end
         tab.state = state;
@@ -282,7 +283,7 @@ local function makeSituationHolder(winType)
             _G.PlaySound(856);
             data.stateTbl.state = tab.state;
             options.DebugSetting("modern", winType..".situation", tab.state);
-            options.NotifyModernSettings();
+            -- options.NotifyModernSettings();
         end, holder);
     end
 
@@ -400,6 +401,11 @@ local function addPopRulesSection(cat, layout, ui, winType, headerName)
         stateDB = stateDB,
         onInit = situationRowInit,
         getExtent = situationExtent(winType),
+		resetDefaults = function()
+			local default = {};
+			utils.table.copyTable(db_defaults.pop_rules[winType], default);
+			db.pop_rules[winType] = default;
+		end
     });
     if (init and init.AddSearchTags) then
         init:AddSearchTags(L["Pop Up on Send"], L["Pop Up on Receive"],
@@ -617,7 +623,7 @@ options.RegisterModernRefresh(function()
     end
 end);
 
-local function addColorPanel(ui, layout, colors)
+local function addColorPanel(ui, layout, colors, resetDefaults)
     local tags = { _G.COLORS or L["Colors"] };
     for i = 1, #colors do
         table.insert(tags, colors[i].label);
@@ -628,6 +634,7 @@ local function addColorPanel(ui, layout, colors)
         colors = colors,
         onInit = colorPanelInit,
         searchTags = tags,
+		resetDefaults = resetDefaults
     });
 end
 
@@ -1377,7 +1384,21 @@ RegisterModernPage(function(category, ui)
             table.insert(gridTags, gridColumns[c].label);
         end
         ui.Custom(layout, "WIM3SettingsChatTypeListTemplate",
-            { onInit = chatTypeGridInit, extent = GRID_EXTENT, searchTags = gridTags });
+            {
+				onInit = chatTypeGridInit,
+				extent = GRID_EXTENT,
+				searchTags = gridTags,
+				resetDefaults = function()
+					for _, chatType in ipairs(chatTypeRows) do
+						local key = chatType.key;
+						local module = chatType.module;
+						local default = {};
+						utils.table.copyTable(db_defaults.chat[key], default);
+						db.chat[key] = default;
+						modules[module]:Disable();
+					end
+				end
+			});
     end
 
     do
@@ -1394,6 +1415,11 @@ RegisterModernPage(function(category, ui)
             channelType = "world",
             list = function() return (GetOptionsChannelList and GetOptionsChannelList(true)) or {}; end,
             onInit = channelRowInit,
+			resetDefaults = function()
+				local default = {}
+				utils.table.copyTable(db_defaults.chat.world.channelSettings, default);
+				db.chat.world.channelSettings = default;
+			end
         });
 
         ui.Header(layout, L["Custom Channels"]);
@@ -1407,6 +1433,11 @@ RegisterModernPage(function(category, ui)
             channelType = "custom",
             list = function() return (GetOptionsChannelList and GetOptionsChannelList(false)) or {}; end,
             onInit = channelRowInit,
+			resetDefaults = function()
+				local default = {}
+				utils.table.copyTable(db_defaults.chat.custom.channelSettings, default);
+				db.chat.custom.channelSettings = default;
+			end
         });
     end
 
@@ -1423,6 +1454,11 @@ RegisterModernPage(function(category, ui)
             channelType = "community",
             list = function() return (GetOptionsCommunityList and GetOptionsCommunityList()) or {}; end,
             onInit = channelRowInit,
+			resetDefaults = function()
+				local default = {}
+				utils.table.copyTable(db_defaults.chat.community.channelSettings, default);
+				db.chat.community.channelSettings = default;
+			end
         });
 
         ui.Header(layout, L["Maintenance"]);
@@ -1790,7 +1826,16 @@ RegisterModernPage(function(category, ui)
         local cat, layout = ui.Subcategory(folder, L["Font"],
         L["Message font, outline, and size."]);
         ui.Custom(layout, "WIM3SettingsFontBrowserTemplate",
-            { onInit = fontBrowserRowInit, searchTags = { L["Font"], L["Skin default"], "font" } });
+            {
+				onInit = fontBrowserRowInit,
+				searchTags = { L["Font"], L["Skin default"], "font" },
+				resetDefaults = function()
+					db.skin.suggest = db_defaults.skin.suggest;
+					db.skin.font = db_defaults.skin.font;
+					LoadSkin(db.skin.selected);
+				end
+			});
+
         local outlineList = {
             { text = L["None"],  value = "" },
             { text = L["Thin"],  value = "OUTLINE" },
@@ -1904,7 +1949,7 @@ RegisterModernPage(function(category, ui)
     do
         local _, layout = ui.Subcategory(folder, _G.COLORS or L["Colors"],
         L["Message colors."]);
-        addColorPanel(ui, layout, {
+		local colors = {
             { label = L["Messages Received"], key = "wispIn" },
             { label = L["Messages Sent"], key = "wispOut" },
             { label = L["Battle.net Received"], key = "BNwispIn" },
@@ -1914,7 +1959,13 @@ RegisterModernPage(function(category, ui)
             { label = L["Web Addresses"], key = "webAddress" },
             { label = L["History Preview Received"], key = "historyIn" },
             { label = L["History Preview Sent"], key = "historyOut" },
-        });
+        };
+        addColorPanel(ui, layout, colors, function ()
+			for _, color in ipairs(colors) do
+				local key = color.key;
+				utils.table.copyTable(db_defaults.displayColors[key], db.displayColors[key]);
+			end
+		end);
     end
 
     -- Everything the WIM Modern skin exposes, one section per surface;
