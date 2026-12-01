@@ -255,7 +255,7 @@ local function makeSituationHolder(winType)
                 _G.PlaySound(856);
                 data.stateTbl.state = self.state;
                 options.DebugSetting("modern", winType..".situation", self.state);
-                -- options.NotifyModernSettings();
+                options.NotifyModernSettings();
             end);
         end
         tab.state = state;
@@ -283,7 +283,7 @@ local function makeSituationHolder(winType)
             _G.PlaySound(856);
             data.stateTbl.state = tab.state;
             options.DebugSetting("modern", winType..".situation", tab.state);
-            -- options.NotifyModernSettings();
+            options.NotifyModernSettings();
         end, holder);
     end
 
@@ -2146,9 +2146,13 @@ RegisterModernPage(function(category, ui)
         "block", "ignore", "filter", "spam");
     -- The known-senders switch drives two entries of that list, so it is
     -- inert while the list is not running.
-    local knownSenders = ui.Tags(ui.CustomCheckbox(cat, L["Known Senders Only"],
-        false, knownSendersGet, knownSendersSet,
-        L["Friends, Battle.net friends, guild members, and your current party and raid get through; whispers from anyone else are ignored. This drives the two WhisperSelect entries in the filter list below."]),
+    local knownSenders = ui.Tags(
+			ui.CustomCheckbox(
+				cat,
+				L["Known Senders Only"],
+				false, knownSendersGet, knownSendersSet,
+				L["Friends, Battle.net friends, guild members, and your current party and raid get through; whispers from anyone else are ignored. This drives the two WhisperSelect entries in the filter list below."]
+			),
         "block", "ignore", "privacy", "spam");
     ui.DependsOn(knownSenders, filterWhispers);
     ui.Custom(layout, "WIM3SettingsFilterListTemplate",

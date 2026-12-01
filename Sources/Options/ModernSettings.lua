@@ -638,7 +638,7 @@ function ui.DependsOn(child, parent, predicate)
 		return parent.setting:GetValue() == true;
 	end);
 	Settings.SetOnValueChangedCallback(parent.setting:GetVariable(), function(_setting, _value)
-		if child.frame then
+		if child.frame and child.frame.GetElementData then
 			child.frame:EvaluateState();
 		end
 	end)
@@ -1452,7 +1452,7 @@ function ui.CustomCheckbox(category, name, default, getFunc, setFunc, tooltip)
 
 	local init;
 	if (USE_CUSTOM_LAYOUT) then
-		init = Settings.CreateCheckboxInitializer(setting, tooltip);
+		init = Settings.CreateControlInitializer("SettingsCheckboxControlTemplate", setting, nil, tooltip);
 		category:GetLayout():AddInitializer(init);
 	else
 		init = Settings.CreateCheckbox(category, setting, tooltip);
