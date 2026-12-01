@@ -1,8 +1,11 @@
 --imports
 local WIM = WIM;
 local _G = _G;
+local assert = assert;
 local CreateFrame = CreateFrame;
 local tostring = tostring;
+local ipairs = ipairs;
+local pairs = pairs;
 local string = string;
 local table = table;
 local type = type;
@@ -10,6 +13,8 @@ local math = math;
 local select = select;
 local pcall = pcall;
 local unpack = unpack;
+local Mixin = Mixin;
+local Settings = Settings;
 
 -- Defined before the setfenv: C_Texture.GetAtlasInfo resolves the
 -- mixin of its returned struct against the calling function's
@@ -30,6 +35,364 @@ setfenv(1, WIM);
 --
 -- WIM's options live entirely inside the game's native Settings panel.
 -- ---------------------------------------------------------------------------
+
+-- Define custom vertical layout using canvas.
+local USE_CUSTOM_LAYOUT = true;
+
+local currentLayout = nil;
+local allInitializers = {};
+
+_G.StaticPopupDialogs["WIM_SETTINGS_APPLY_DEFAULTS"] = {
+		text = L["Do you want to reset WIM or just the settings in this category?"],
+		button1 = L["Reset WIM"],
+		button3 = _G.CURRENT_SETTINGS,
+		button2 = _G.CANCEL,
+		OnAccept = function(dialog, data)
+			WIM.Reset();
+		end,
+		OnAlt = function(dialog, data)
+			if not currentLayout then
+				return;
+			end
+
+			for _, initializer in ipairs(currentLayout:GetInitializers()) do
+				if (initializer) then
+					if (initializer.GetSettings) then
+						local settings = initializer:GetSettings();
+						if (settings) then
+							settings:SetValuesToDefault();
+							currentLayout.frame:Display(currentLayout:GetInitializers());
+						end
+					elseif (initializer.GetSetting) then
+						local setting = initializer.GetSetting and initializer:GetSetting();
+						if (setting) then
+							setting:SetValueToDefault();
+						end
+					end
+				end
+			end
+
+		end,
+		OnCancel = function(dialog, data) end,
+		hideOnEscape = 1,
+		whileDead = 1,
+		fullScreenCover = true,
+};
+
+local wimLayoutFrame;
+local createWIMLayoutFrame = function (options)
+	if wimLayoutFrame then
+		return wimLayoutFrame;
+	end
+
+	local frame = CreateFrame("Frame", "WIM3SettingsLayoutFrame", _G.UIParent, "SettingsListTemplate");
+
+	frame.Header.DefaultsButton:SetText(_G.SETTINGS_DEFAULTS or _G.DEFAULTS);
+	frame.Header.DefaultsButton:SetScript("OnClick", function(self)
+		utils.dialog.create("WIM_SETTINGS_APPLY_DEFAULTS");
+	end);
+
+	frame.isWIMLayoutFrame = true;
+	wimLayoutFrame = frame;
+
+	-- -- debug texture
+	-- frame.bg = frame:CreateTexture(nil, "BACKGROUND");
+	-- frame.bg:SetAllPoints(frame);
+	-- frame.bg:SetColorTexture(1, 0, 1, 0.5); -- testing background
+
+	return frame;
+end
+
+local searchBox;
+local getSearchBox = function()
+	if searchBox then
+		return searchBox;
+	end
+
+	local box = CreateFrame("EditBox", "WIM3SettingsSearchBox", _G.SettingsPanel, "SearchBoxTemplate");
+	searchBox = box;
+
+	box:SetPoint("TOPLEFT", _G.SettingsPanel.SearchBox, "TOPLEFT", 0, 0);
+	box:SetPoint("BOTTOMRIGHT", _G.SettingsPanel.SearchBox, "BOTTOMRIGHT", 0, 0);
+	box:SetSize(350, 22);
+	box.Instructions:SetText(L["Search WIM Settings"]);
+	box:Hide();
+
+	box.searchResults = {};
+
+	-- do search
+	local doSearch = function (searchText)
+		searchText = searchText:upper();
+
+		local words = { searchText };
+		for word in string.gmatch(searchText, "([^, ]+)") do
+			table.insert(words, word);
+		end
+
+		-- Score is the number of matching characters.
+		local scoredInitializers = {};
+		for _, initializer in pairs(allInitializers) do
+			local redirectCategory = initializer._category;
+			if not initializer:IsSearchIgnoredInLayout(layout) and initializer:ShouldShow() then
+				local score = initializer:MatchesSearchTags(words);
+				if score then
+					if not scoredInitializers[score] then
+						scoredInitializers[score] = {};
+					end
+
+					table.insert(scoredInitializers[score], { initializer = initializer, category = redirectCategory });
+				end
+			end
+		end
+
+		local matchScores = _G.GetKeysArray(scoredInitializers);
+		table.sort(matchScores, function(a, b) return a > b end);
+
+		-- Shuffle all of the initializers that are now ordered by match score into their respective category.
+		local scoredInitializersList = {};
+		local initializerLists = {};
+		local found = {};
+		for _, score in ipairs(matchScores) do
+			for _, match in ipairs(scoredInitializers[score]) do
+				local category = match.category;
+
+				local list = scoredInitializersList[category];
+				if not list then
+					list = {};
+					scoredInitializersList[category] = list;
+					table.insert(initializerLists, list);
+				end
+
+				if not found[category] then
+					found[category] = true;
+					local catInit = _G.Settings.CreateElementInitializer("WIM3SettingsListSearchCategoryTemplate", { category = category._category });
+					table.insert(list, catInit);
+				end
+
+				table.insert(list, match.initializer);
+			end
+		end
+
+		-- Flatten the category lists back into a single array.
+		local initializers = {};
+		for index, categoryList in ipairs(initializerLists) do
+			_G.tAppendAll(initializers, categoryList);
+		end
+
+		return initializers;
+	end
+
+	-- no result initializer.
+	local noResultText = _G.CreateSettingsListSectionHeaderInitializer(_G.SETTINGS_SEARCH_NOTHING_FOUND);
+
+	box:SetScript("OnTextChanged", function(self)
+		local text= self:GetText();
+
+		-- placeholder
+		self.Instructions:SetShown(text == "");
+
+		if not currentLayout then
+			return;
+		end
+
+		if text == "" then
+			currentLayout.frame.Header.Title:SetText(currentLayout._options.title);
+			currentLayout.frame:Display(currentLayout:GetInitializers());
+			currentLayout.frame.Header.DefaultsButton:Show();
+		else
+			currentLayout.frame.Header.Title:SetText(_G.SETTINGS_SEARCH_RESULTS);
+			currentLayout.frame.Header.DefaultsButton:Hide();
+
+			-- do search
+			self.searchResults = doSearch(text);
+
+			currentLayout.frame:Display(#self.searchResults > 0 and self.searchResults or {  noResultText })
+		end
+	end);
+
+	return box;
+end
+
+local function isWIMCategory(category)
+	while (category and category:GetParentCategory()) do
+		category = category:GetParentCategory();
+	end
+	return category and category:GetID() == options.categoryMap["Main"];
+end
+
+if (USE_CUSTOM_LAYOUT) then
+	-- Hook into the display layout to manage the search box visibility for WIM settings.
+	_G.hooksecurefunc(_G.SettingsPanel, "DisplayLayout", function(settingsPanel, layout)
+		-- Get the top level category selected.
+		local category = _G.SettingsPanel:GetCurrentCategory();
+
+		if isWIMCategory(category) then
+			getSearchBox():Show();
+			_G.SettingsPanel.SearchBox:Hide();
+		else
+			getSearchBox():Hide();
+			_G.SettingsPanel.SearchBox:Show();
+		end
+	end);
+end
+
+
+local WIMVerticalLayoutMixin = _G.CreateFromMixins(_G.SettingsLayoutMixin);
+do
+	function WIMVerticalLayoutMixin:Init(category)
+		_G.SettingsLayoutMixin.Init(self, _G.SettingsLayoutMixin.LayoutType.Canvas)
+
+		self.initializers = {};
+		self._category = category;
+
+		_G.hooksecurefunc(_G.SettingsPanel, "DisplayLayout", function(settingsPanel, layout)
+			if layout == self._layout then
+				-- reset search box.
+				getSearchBox():SetText("");
+
+				-- setup frame for layout
+				self.frame.Header.Title:SetText(self._options.title);
+
+				currentLayout = self;
+
+				self.frame:Display(self:GetInitializers());
+			end
+		end);
+
+		_G.hooksecurefunc(_G.SettingsPanel, "RepairDisplay", function(settingsPanel)
+			local layout = settingsPanel.currentLayout;
+			if layout == self._layout then
+				self.frame:RepairDisplay(self);
+			end
+		end);
+	end
+
+	function WIMVerticalLayoutMixin:GetInitializers()
+		return self.initializers;
+	end
+
+	function WIMVerticalLayoutMixin:IsEmpty()
+		return #self.initializers == 0;
+	end
+
+	function WIMVerticalLayoutMixin:AddInitializer(initializer, ignoreSearch)
+
+		table.insert(self.initializers, initializer);
+
+		if ignoreSearch ~= true then
+			initializer._category = self._category;
+			initializer._layout = self;
+			table.insert(allInitializers, initializer);
+		end
+
+		return initializer;
+	end
+
+	function WIMVerticalLayoutMixin:AddMirroredInitializer(initializer)
+		if not initializer then
+			-- If initializer is nil it probably means the base setting doesn't exist in this game mode
+			return;
+		end
+
+		initializer:SetSearchIgnoredInLayout(self);
+		return self:AddInitializer(initializer);
+	end
+
+	function WIMVerticalLayoutMixin:EnumerateInitializers()
+		local iterator, tbl, index = _G.next, self:GetInitializers(), nil;
+		local function Iterator(_, index)
+			return iterator(tbl, index);
+		end
+
+		return Iterator, nil, index;
+	end
+end
+
+_G.WIM3SettingsListSearchCategoryMixin = {};
+do
+	function _G.WIM3SettingsListSearchCategoryMixin:OnClick(button, buttonName, down)
+		local initializer = self:GetElementData();
+		local data = initializer:GetData();
+		local category = data.category;
+
+		local list = _G.SettingsPanel.CategoryList;
+		list:SetCategorySet(category:GetCategorySet());
+
+		local parent = category:GetParentCategory();
+		while parent do
+			local found = list:GetCategory(parent:GetID());
+			if found then
+				found:SetExpanded(true);
+				parent = parent:GetParentCategory();
+			else
+				parent = nil;
+			end
+		end
+
+		_G.Settings.OpenToCategory(category:GetID());
+	end
+end
+
+
+local function RegisterWIMLayoutCategory(name, options)
+	if options then
+		assert(type(options) == "table", "options must be a table");
+	end
+
+	options = options or {};
+	options.title = options.title or name;
+
+	local frame = createWIMLayoutFrame(options);
+	local category, layout = Settings.RegisterCanvasLayoutCategory(frame, name);
+
+	local mixin = Mixin({_layout = layout, _options = options}, WIMVerticalLayoutMixin);
+	_G.setmetatable(mixin, { __index = layout });
+
+	local cat = { _category = category, GetLayout = function() return mixin; end }
+	_G.setmetatable(cat, { __index = category });
+
+	mixin:Init(cat);
+
+	return cat, mixin;
+end
+
+local function RegisterWIMLayoutSubcategory(category, name, options)
+	if options then
+		assert(type(options) == "table", "options must be a table");
+	end
+
+	options = options or {};
+	options.title = options.title or name;
+
+	local frame = createWIMLayoutFrame(options);
+	local subcategory, layout = Settings.RegisterCanvasLayoutSubcategory(category, frame, name);
+
+	local mixin = Mixin({_layout = layout, _options = options}, WIMVerticalLayoutMixin);
+	_G.setmetatable(mixin, { __index = layout });
+
+	local cat = { _category = subcategory, GetLayout = function() return mixin; end }
+	_G.setmetatable(cat, { __index = subcategory });
+
+	mixin:Init(cat);
+
+	return cat, mixin;
+end
+
+local function RegisterLayoutCategory(name, options)
+	if USE_CUSTOM_LAYOUT then
+		return RegisterWIMLayoutCategory(name, options);
+	else
+		return Settings.RegisterVerticalLayoutCategory(name);
+	end
+end
+
+local function RegisterLayoutSubcategory(category, name, options)
+	if USE_CUSTOM_LAYOUT then
+		return RegisterWIMLayoutSubcategory(category, name, options);
+	else
+		return Settings.RegisterVerticalLayoutSubcategory(category, name);
+	end
+end
 
 options.categoryMap = options.categoryMap or {};
 local CategoryMap = options.categoryMap;
@@ -57,8 +420,6 @@ if (not _G.Settings
     or not _G.Settings.RegisterAddOnCategory) then
     return;
 end
-
-local Settings = _G.Settings;
 
 -- The search results list titles each hit with its category's qualified
 -- name, formatted through this global string. Older clients ship the
@@ -160,7 +521,10 @@ function options.AttachRowHolder(row, holder)
     holder.wimRow = row;
     holder:SetParent(row);
     holder:ClearAllPoints();
-    holder:SetAllPoints(row);
+    -- holder:SetAllPoints(row);
+	holder:SetPoint("TOPLEFT", row, "TOPLEFT");
+	holder:SetPoint("RIGHT", row, "RIGHT");
+	row:SetHeight(holder:GetHeight());
     holder:Show();
 end
 
@@ -184,7 +548,7 @@ end
 local subcategoryRecords = {};
 
 function ui.Subcategory(parentCategory, name, description)
-    local category, layout = Settings.RegisterVerticalLayoutSubcategory(parentCategory, name);
+    local category, layout = RegisterLayoutSubcategory(parentCategory, name);
     table.insert(subcategoryRecords, {
         parent = parentCategory,
         category = category,
@@ -254,7 +618,14 @@ function ui.Checkbox(category, name, default, dbTree, varName, tooltip, valChang
             if (valChanged) then valChanged(value); end
         end);
     table.insert(allSettings, setting);
-    local init = Settings.CreateCheckbox(category, setting, tooltip);
+
+	local init;
+	if (USE_CUSTOM_LAYOUT) then
+		init = Settings.CreateControlInitializer("SettingsCheckboxControlTemplate", setting, nil, tooltip);
+		category:GetLayout():AddInitializer(init);
+	else
+		init = Settings.CreateCheckbox(category, setting, tooltip);
+	end
     return { setting = setting, init = init };
 end
 
@@ -263,11 +634,23 @@ end
 -- predicate overrides the default rule, "enabled while parent is
 -- checked".
 function ui.DependsOn(child, parent, predicate)
-    if (child and parent and child.init and child.init.SetParentInitializer) then
-        child.init:SetParentInitializer(parent.init, predicate or function()
-            return parent.setting:GetValue();
-        end);
-    end
+	child.init:Indent();
+
+	child.init:AddModifyPredicate(predicate or function()
+		return parent.setting:GetValue() == true;
+	end);
+	Settings.SetOnValueChangedCallback(parent.setting:GetVariable(), function(_setting, _value)
+		if child.frame and child.frame.GetElementData then
+			child.frame:EvaluateState();
+		end
+	end)
+
+	_G.hooksecurefunc(_G.SettingsListElementMixin, "Init", function(frame, initializer)
+		if initializer == child.init then
+			child.frame = frame;
+			frame.Text:SetFontObject("GameFontNormalSmall");
+		end
+	end)
 end
 
 -- A custom element row inside a vertical layout page, created from one
@@ -286,15 +669,28 @@ function ui.Custom(layout, template, data)
     if (data and data.panel and Settings.CreatePanelInitializer) then
         init = Settings.CreatePanelInitializer(template, data);
     else
+        -- init = createElementInitializer(layout, template, data);
         init = Settings.CreateElementInitializer(template, data);
     end
-    if (data and data.getExtent) then
+
+	if (data and data.getExtent) then
         -- Measured at display time, so rows sized by localized text ask
         -- for the height that text actually needs.
         init.GetExtent = data.getExtent;
     elseif (data and data.extent) then
         init.GetExtent = function() return data.extent; end;
     end
+
+	init.GetSettings = function (self)
+		return {
+			SetValuesToDefault = function()
+				if (data and data.resetDefaults) then
+					data.resetDefaults();
+				end
+			end
+		}
+	end
+
     -- Custom rows have no setting name for the search to index, so
     -- they name their contents (the grid's chat types, a list's
     -- column labels) in data.searchTags.
@@ -592,7 +988,15 @@ function ui.Slider(category, name, default, minValue, maxValue, step, dbTree, va
     local sliderOptions = Settings.CreateSliderOptions(minValue, maxValue, step);
     sliderOptions:SetLabelFormatter(_G.MinimalSliderWithSteppersMixin.Label.Right,
         label or function(value) return tostring(value); end);
-    local init = Settings.CreateSlider(category, setting, sliderOptions, tooltip);
+
+	local init;
+	if (USE_CUSTOM_LAYOUT) then
+		init = Settings.CreateSliderInitializer(setting, sliderOptions, tooltip);
+		category:GetLayout():AddInitializer(init);
+	else
+		init = Settings.CreateSlider(category, setting, sliderOptions, tooltip);
+	end
+
     return { setting = setting, init = init };
 end
 
@@ -624,7 +1028,15 @@ function ui.Dropdown(category, name, default, items, dbTree, varName, tooltip, v
         end
         return container:GetData();
     end
-    local init = Settings.CreateDropdown(category, setting, getOptions, tooltip);
+
+	local init;
+	if (USE_CUSTOM_LAYOUT) then
+		init = Settings.CreateDropdownInitializer(setting, getOptions, tooltip);
+		category:GetLayout():AddInitializer(init);
+	else
+		init = Settings.CreateDropdown(category, setting, getOptions, tooltip);
+	end
+
     return { setting = setting, init = init };
 end
 
@@ -822,10 +1234,11 @@ function ui.SoundDropdown(category, name, default, items, dbTree, varName, toolt
     end or nil;
     local init = Settings.CreateElementInitializer(
         "WIM3SettingsSoundDropdownControlTemplate", data);
+	init:SetSetting(setting);
     if (init.AddSearchTags) then
         init:AddSearchTags(name);
     end
-    local layout = layoutForCategory(category);
+    local layout = USE_CUSTOM_LAYOUT and category:GetLayout() or layoutForCategory(category);
     if (layout) then
         layout:AddInitializer(init);
     end
@@ -897,7 +1310,17 @@ function ui.SoundRow(category, name, tooltip, dbTree, flagKey, flagDefault, soun
     if (init.AddSearchTags) then
         init:AddSearchTags(name, L["Sound"]);
     end
-    local layout = layoutForCategory(category);
+
+	init.GetSettings = function ()
+		return {
+			SetValuesToDefault = function()
+				flagSetting:SetValueToDefault();
+				soundSetting:SetValueToDefault();
+			end
+		};
+	end;
+
+    local layout =  USE_CUSTOM_LAYOUT and category:GetLayout() or layoutForCategory(category);
     if (layout) then
         layout:AddInitializer(init);
     end
@@ -935,7 +1358,7 @@ function ui.SliderRow(category, name, tooltip, dbTree, enableKey, default, slide
 	local initializer = _G.CreateSettingsCheckboxSliderInitializer(
 		useSlider, name, tooltip,
 		sliderValue, options, sliderName, sliderTooltip);
-	local layout = layoutForCategory(category);
+	local layout = USE_CUSTOM_LAYOUT and category:GetLayout() or layoutForCategory(category);
 	if (layout) then
 		layout:AddInitializer(initializer);
 	end;
@@ -995,7 +1418,16 @@ function ui.MultiDropdown(category, name, items, dbTree, varName, tooltip, noneT
         end
         return container:GetData();
     end
-    local init = Settings.CreateDropdown(category, setting, getOptions, tooltip);
+
+	local init;
+	if (USE_CUSTOM_LAYOUT) then
+		init = Settings.CreateDropdownInitializer(setting, getOptions, tooltip);
+		category:GetLayout():AddInitializer(init);
+	else
+		init = Settings.CreateDropdown(category, setting, getOptions, tooltip);
+	end
+
+
     -- Nothing selected reads as its own state; otherwise nil defers
     -- to the control's standard selection-listing text.
     init.getSelectionTextFunc = function(selections)
@@ -1019,7 +1451,15 @@ function ui.CustomCheckbox(category, name, default, getFunc, setFunc, tooltip)
             options.DebugSetting("modern", name, value);
         end);
     table.insert(allSettings, setting);
-    local init = Settings.CreateCheckbox(category, setting, tooltip);
+
+	local init;
+	if (USE_CUSTOM_LAYOUT) then
+		init = Settings.CreateControlInitializer("SettingsCheckboxControlTemplate", setting, nil, tooltip);
+		category:GetLayout():AddInitializer(init);
+	else
+		init = Settings.CreateCheckbox(category, setting, tooltip);
+	end
+
     return { setting = setting, init = init };
 end
 
@@ -1060,7 +1500,15 @@ function ui.CustomDropdown(category, name, default, items, getFunc, setFunc, too
         end
         return container:GetData();
     end
-    local init = Settings.CreateDropdown(category, setting, getOptions, tooltip);
+
+	local init;
+	if (USE_CUSTOM_LAYOUT) then
+		init = Settings.CreateDropdownInitializer(setting, getOptions, tooltip);
+		category:GetLayout():AddInitializer(init);
+	else
+		init = Settings.CreateDropdown(category, setting, getOptions, tooltip);
+	end
+
     return { setting = setting, init = init };
 end
 
@@ -1091,7 +1539,7 @@ local function updateExpandableArrow(frame, expanded)
 end
 
 _G.WIM3SettingsExpandableSectionMixin = {};
-function _G.WIM3SettingsExpandableSectionMixin:Init(initializer)
+function _G.WIM3SettingsExpandableSectionMixin:_Init(initializer)
     if (_G.SettingsExpandableSectionMixin and _G.SettingsExpandableSectionMixin.Init) then
         _G.SettingsExpandableSectionMixin.Init(self, initializer);
     end
@@ -1202,17 +1650,17 @@ options.SettingsListWidth = settingsListWidth;
 local bugReportHolder;
 local function ensureBugReportHolder()
     if (not bugReportHolder) then
+        local inset = options.FRAME_INSET + 14;
         local holder = CreateFrame("Frame");
         holder:Hide();
         -- The same bordered panel the option lists use, seated on the
         -- native label column, with a dark ground behind the text and
         -- the contents kept clear of the frame art.
         local panel = CreateFrame("Frame", nil, holder);
-        panel:SetPoint("TOPLEFT", 37, -4);
-        panel:SetPoint("BOTTOMRIGHT", -37, 4);
+        panel:SetPoint("TOPLEFT", 37, 0);
+        panel:SetPoint("BOTTOMRIGHT", -37, 0);
         options.AddBorderedPanel(panel, true);
 
-        local inset = options.FRAME_INSET + 14;
         local icon = panel:CreateTexture(nil, "ARTWORK");
         icon:SetSize(34, 34);
         icon:SetPoint("TOPLEFT", inset, -inset);
@@ -1345,14 +1793,16 @@ local function mirrorSectionInto(parentRec, rec)
     if (not parentRec.layout or not rec.layout or not rec.layout.GetInitializers) then
         return;
     end
+
     local inits = rec.layout:GetInitializers();
     if (#inits == 0) then
         return;
     end
-    local section = ui.Expandable(parentRec.layout, rec.name, rec.description);
-    local folderID = parentRec.category and parentRec.category.GetID
-        and parentRec.category:GetID();
-    local function shouldShow()
+
+	local section = ui.Expandable(parentRec.layout, rec.name, rec.description);
+    local folderID = parentRec.category and parentRec.category.GetID and parentRec.category:GetID();
+
+	local function shouldShow()
         local panel = _G.SettingsPanel;
         local box = panel and panel.SearchBox;
         local text = box and box.GetText and box:GetText();
@@ -1371,7 +1821,7 @@ local function mirrorSectionInto(parentRec, rec)
     -- searchable (a hit reads "Folder (WIM)" and opens the folder).
     for i = 1, #inits do
         local init = inits[i];
-        parentRec.layout:AddInitializer(init);
+        parentRec.layout:AddInitializer(init, true);
         if (init.AddShownPredicate) then
             init:AddShownPredicate(shouldShow);
         end
@@ -1432,12 +1882,12 @@ end
 local function registerCategory()
     MigrateOptions();
 
-    local category, layout = Settings.RegisterVerticalLayoutCategory("WIM");
+    local category, layout = RegisterLayoutCategory("WIM", options);
     options.modernCategory = category;
     options.modernCategoryID = category:GetID();
     CategoryMap["Main"] = category:GetID();
 
-	-- set tutorial info
+	-- -- set tutorial info
 	category:SetCategoryTutorialInfo(L["Version"]..": "..GetDisplayVersion());
 
     ui.Checkbox(category, L["Enable WIM"], true, db, "enabled", nil,
@@ -1481,23 +1931,25 @@ local function registerCategory()
 
     ui.Header(layout, L["Report a Bug"]);
     ui.Custom(layout, "WIM3SettingsBugReportTemplate",
-        { onInit = bugReportRowInit, getExtent = bugReportExtent });
-    ui.Header(layout, L["Credits"]);
+        { onInit = bugReportRowInit, getExtent = bugReportExtent, height = 500 });
+
+	ui.Header(layout, L["Credits"]);
     ui.Custom(layout, "WIM3SettingsCreditsTemplate",
         { onInit = creditsRowInit, getExtent = creditsExtent });
 
-    -- Build the option pages (Sources/Options/ModernOptions.lua).
-    for i = 1, #pageBuilders do
+    -- -- Build the option pages (Sources/Options/ModernOptions.lua).
+    for i = 1, _G.math.min(#pageBuilders, 20) do
         pageBuilders[i](category, ui);
     end
 
     mirrorFolderSections(category);
     watchSearchNavigation();
 
-    Settings.RegisterAddOnCategory(category);
+    Settings.RegisterAddOnCategory(USE_CUSTOM_LAYOUT and category._category or category);
 
     dPrint("Modern Settings category registered (id "..tostring(options.modernCategoryID)..").");
 end
+
 
 -- Register once saved variables are loaded. Registration itself does not
 -- read db (the proxy getter and setter run on interaction, after login),

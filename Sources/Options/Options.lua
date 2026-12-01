@@ -78,19 +78,22 @@ function ShowOptions()
 end
 
 RegisterSlashCommand("options", ShowOptions, L["Display WIM's options."]);
-RegisterSlashCommand("reset", function()
-                _G.StaticPopupDialogs["WIM_RESET_DEFAULTS"] = {
-                	preferredIndex = _G.STATICPOPUP_NUMDIALOGS,
-                    text = L["Resetting WIM will clear all of your settings!"].."\n"..L["A reset will reload your user interface."].."\n"..L["Do you want to continue?"],
-                    button1 = _G.YES,
-                    button2 = _G.NO,
-                    OnAccept = function()
-                        _G.WIM3_Data = nil;
-                        _G.ReloadUI();
-                    end,
-                    timeout = 0,
-                    whileDead = 1,
-                    hideOnEscape = 1
-                };
-                 WIM.utils.dialog.create("WIM_RESET_DEFAULTS");
-            end, L["Reset all options to default."]);
+
+function WIM.Reset ()
+	_G.StaticPopupDialogs["WIM_RESET_DEFAULTS"] = {
+		preferredIndex = _G.STATICPOPUP_NUMDIALOGS,
+		text = L["Resetting WIM will clear all of your settings!"].."\n"..L["A reset will reload your user interface."].."\n"..L["Do you want to continue?"],
+		button1 = _G.YES,
+		button2 = _G.NO,
+		OnAccept = function()
+			_G.WIM3_Data = nil;
+			_G.ReloadUI();
+		end,
+		timeout = 0,
+		whileDead = 1,
+		hideOnEscape = 1
+	};
+	WIM.utils.dialog.create("WIM_RESET_DEFAULTS");
+end
+
+RegisterSlashCommand("reset", WIM.Reset, L["Reset all options to default."]);

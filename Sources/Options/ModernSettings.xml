@@ -91,4 +91,6 @@
     <!-- Sound row: the stock checkbox-plus-dropdown control (the Lock
          Action Bars construction) plus the same speaker button. -->
     <Frame name="WIM3SettingsSoundRowTemplate" inherits="SettingsCheckboxDropdownControlTemplate" mixin="WIM3SettingsSoundRowMixin" virtual="true"/>
+
+	<Button name="WIM3SettingsListSearchCategoryTemplate" inherits="SettingsListSearchCategoryTemplate" mixin="WIM3SettingsListSearchCategoryMixin" virtual="true"></Button>
 </Ui>
