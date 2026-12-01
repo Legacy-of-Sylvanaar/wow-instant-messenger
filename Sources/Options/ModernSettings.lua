@@ -308,7 +308,7 @@ do
 	end
 end
 
-_G.WIM3SettingsListSearchCategoryMixin = {}; _G.CreateFromMixins(_G.SettingsListSearchCategoryMixin);
+_G.WIM3SettingsListSearchCategoryMixin = {};
 do
 	function _G.WIM3SettingsListSearchCategoryMixin:OnClick(button, buttonName, down)
 		local initializer = self:GetElementData();
@@ -324,6 +324,8 @@ do
 			if found then
 				found:SetExpanded(true);
 				parent = parent:GetParentCategory();
+			else
+				parent = nil;
 			end
 		end
 
