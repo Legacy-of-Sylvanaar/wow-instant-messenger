@@ -365,13 +365,13 @@ local function RegisterWIMLayoutSubcategory(category, name, options)
 	options.title = options.title or name;
 
 	local frame = createWIMLayoutFrame(options);
-	local category, layout = Settings.RegisterCanvasLayoutSubcategory(category, frame, name);
+	local subcategory, layout = Settings.RegisterCanvasLayoutSubcategory(category, frame, name);
 
 	local mixin = Mixin({_layout = layout, _options = options}, WIMVerticalLayoutMixin);
 	_G.setmetatable(mixin, { __index = layout });
 
-	local cat = { _category = category, GetLayout = function() return mixin; end }
-	_G.setmetatable(cat, { __index = category });
+	local cat = { _category = subcategory, GetLayout = function() return mixin; end }
+	_G.setmetatable(cat, { __index = subcategory });
 
 	mixin:Init(cat);
 
