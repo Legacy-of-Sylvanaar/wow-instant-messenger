@@ -272,6 +272,12 @@ local function createMinimapIcon()
     end
     icon.OnClick = function(self, button)
         if(button == "LeftButton") then
+			local buildInfo = GetCurrentBuildInfo();
+			if buildInfo.beta and _G.IsControlKeyDown() then
+				ReportBug();
+				return;
+			end
+
 			if (Menu:IsShown()) then
 				Menu:Hide();
 			else
@@ -328,12 +334,12 @@ local function createMinimapIcon()
 
 			if(buildInfo.alpha) then
 				_G.GameTooltip:AddDoubleLine(version, identifier, 1, 1, 1, .5, .5, .5);
-				_G.GameTooltip:AddLine("This is an early development build. Expect bugs, missing features, and instability.", nil, nil, nil, true);
+				_G.GameTooltip:AddLine(L["This is an early development build. Expect bugs, missing features, and instability."], nil, nil, nil, true);
 			elseif(buildInfo.beta) then
 				_G.GameTooltip:AddDoubleLine(version, identifier, 1, 1, 1, .5, .5, .5);
-				_G.GameTooltip:AddLine("This is a beta version. You may encounter bugs or unfinished features.", nil, nil, nil, true);
+				_G.GameTooltip:AddLine(L["This is a beta version. You may encounter bugs or unfinished features."], nil, nil, nil, true);
 				_G.GameTooltip:AddLine(" ");
-				_G.GameTooltip:AddDoubleLine("Leave Feedback", "Ctrl + Click", 1, 1, 1, 0.25, 0.65, 1);
+				_G.GameTooltip:AddDoubleLine(L["Leave Feedback"], "Ctrl + Click", 1, 1, 1, 0.25, 0.65, 1);
 			end
 
 			_G.GameTooltip:Show();

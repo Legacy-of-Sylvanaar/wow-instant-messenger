@@ -258,6 +258,9 @@ WIM.AddLocale("zhTW", {
     ["Show Unread Messages"] = "顯示未閱讀訊息",
     ["Show All Windows"] = "顯示所有視窗",
     ["Hide All Windows"] = "隱藏所有視窗",
+    ["This is an early development build. Expect bugs, missing features, and instability."] = "這是早期開發版本，可能會有錯誤、功能缺漏及不穩定的情況。",
+    ["This is a beta version. You may encounter bugs or unfinished features."] = "這是測試版，可能會遇到錯誤或尚未完成的功能。",
+    ["Leave Feedback"] = "提供意見回饋",
 
     --Emoticons.lua
     ["Also"] = "並且",

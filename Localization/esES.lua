@@ -257,6 +257,9 @@ local translations = {
     ["Show Unread Messages"] = "Mostrar mensajes no leídos",
     ["Show All Windows"] = "Mostrar todas las ventanas",
     ["Hide All Windows"] = "Ocultar todas las ventanas",
+    ["This is an early development build. Expect bugs, missing features, and instability."] = "Esta es una versión de desarrollo temprana. Puede haber errores, funciones faltantes e inestabilidad.",
+    ["This is a beta version. You may encounter bugs or unfinished features."] = "Esta es una versión beta. Es posible que encuentres errores o funciones sin terminar.",
+    ["Leave Feedback"] = "Enviar comentarios",
 
     --Emoticons.lua
     ["Also"] = "También",

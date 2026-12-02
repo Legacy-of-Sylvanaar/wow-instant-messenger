@@ -255,6 +255,9 @@ WIM.AddLocale("ptBR", {
     ["Show Unread Messages"] = "Exibir mensagens não lidas",
     ["Show All Windows"] = "Exibir todas as janelas",
     ["Hide All Windows"] = "Ocultar todas as janelas",
+    ["This is an early development build. Expect bugs, missing features, and instability."] = "Esta é uma versão inicial de desenvolvimento. Espere encontrar bugs, recursos ausentes e instabilidade.",
+    ["This is a beta version. You may encounter bugs or unfinished features."] = "Esta é uma versão beta. Você pode encontrar bugs ou recursos inacabados.",
+    ["Leave Feedback"] = "Enviar comentários",
 
     --Emoticons.lua
     ["Also"] = "Além disso",

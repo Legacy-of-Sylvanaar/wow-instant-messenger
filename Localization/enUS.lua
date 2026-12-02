@@ -266,6 +266,9 @@ WIM.AddLocale("enUS", {
     ["Show Unread Messages"] = true,
     ["Show All Windows"] = true,
     ["Hide All Windows"] = true,
+    ["This is an early development build. Expect bugs, missing features, and instability."] = true,
+    ["This is a beta version. You may encounter bugs or unfinished features."] = true,
+    ["Leave Feedback"] = true,
 
     --Emoticons.lua
     ["Also"] = true,
