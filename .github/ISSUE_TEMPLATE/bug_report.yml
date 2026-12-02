@@ -1,7 +1,7 @@
 name: Bug report
 description: File a bug report for WIM (WoW Instant Messenger)
-title:
-labels:
+title: ""
+labels: []
 body:
   - type: input
     id: game-version
