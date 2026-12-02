@@ -1,0 +1,86 @@
+name: Bug report
+description: File a bug report for WIM (WoW Instant Messenger)
+labels: ["bug"]
+body:
+  - type: input
+    id: game-version
+    attributes:
+      label: Game version
+      description: The game flavor (ex. Retail, Forever ,Classic, Classic Progression, etc.)
+      placeholder: Retail
+    validations:
+      required: true
+
+  - type: input
+    id: wim-version
+    attributes:
+      label: WIM version
+      description: The addon version (shown in the options panel)
+      placeholder: 3.19.6
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: To Reproduce
+      description: Steps to reproduce the behavior.
+      placeholder: |
+        1. Go to '...'
+        2. Click on '....'
+        3. Scroll down to '....'
+        4. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: A clear and concise description of what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: lua-errors
+    attributes:
+      label: Lua errors
+      description: If an error frame appeared (or BugSack caught one), paste the full error text including the stack trace and Locals.
+      render: lua
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        ### Diagnostic data
+        WIM ships two capture tools; see `DEBUGGING.md` in the addon folder for full detail. Which one to use depends on the kind of bug:
+
+        * **The bug is behavioral** -- messages routed wrong, history missing, something firing at the wrong time, errors during login:
+          1. `/wim debug 2` if chat messages/channels/communities are involved, `/wim debug 1` otherwise. The level persists across logins on purpose: for login-time problems, set it, then log fully out and back in.
+          2. `/wim debugclear`, then reproduce the problem.
+          3. Log out or `/reload` (the file is only written then), open `WTF/Account/<ACCOUNT>/<Realm>/<Character>/SavedVariables/WIM.lua`, and paste the `WIM3_DebugLog` lines below (or attach the file). Keep the `===` header line -- it carries the version info.
+          4. `/wim debug 0` when done.
+
+        * **The bug is visual** -- overlapping or misplaced elements, wrong textures or colors, skin problems:
+          1. With the problem on screen, run `/wim snap all` (it also takes a screenshot).
+          2. If a `/reload` changes or fixes the appearance, snap again after it -- the pair is far more useful than either alone.
+          3. `/reload` or log out to flush, then attach the same `WIM.lua` file (the snapshots are stored next to the debug log in `WIM3_Snapshots`) plus the screenshot(s) from your `Screenshots` folder.
+
+        * **The bug is both, or appears only after a sequence of events** -- set the debug level first, reproduce, `/wim snap all`, then `/reload`; everything lands in the one `WIM.lua` file.
+
+  - type: textarea
+    id: diagnostic-logs
+    attributes:
+      label: Debug log / Additional context & screenshots
+      description: Paste `WIM3_DebugLog` lines, drag-and-drop `WIM.lua` or screenshots here, and note any other relevant context (other chat addons loaded, whether the problem survives `/reload`, or whether it started after a specific game patch or WIM update).
+    validations:
+      required: false
