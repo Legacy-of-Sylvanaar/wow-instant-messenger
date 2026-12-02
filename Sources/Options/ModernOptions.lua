@@ -24,7 +24,7 @@ local CategoryMap = options.categoryMap;
 --
 -- The page tree groups settings by what users look for, not by engine:
 -- Conversations (what WIM captures), Windows (when and where windows
--- appear), Appearance, Notifications, Privacy & Filtering, History.
+-- appear), Appearance, Sounds, Privacy & Filtering, History.
 --
 -- Every page is a native vertical-layout page. Content without a native
 -- control (grids, browsers, previews, swatches) sits inside custom
@@ -1004,7 +1004,7 @@ local channelToggles = {
     { key = "neverSuppress", label = L["Never Suppress"],      help = L["Never suppress messages from the default chat frame. Overrides 'Show Only in WIM' under Windows > Pop-up Rules."] },
     { key = "showAlerts",    label = L["Launcher Alerts"],     help = L["Show an unread message badge on the WIM launcher icons. Off by default for channels."] },
     { key = "noHistory",     label = L["No History"],          help = L["Do not record history for this channel, whatever History > Recording records."] },
-    { key = "noSound",       label = L["No Sound"],            help = L["Do not play sounds for this channel, whatever the Notifications page plays."] },
+    { key = "noSound",       label = L["No Sound"],            help = L["Do not play sounds for this channel, whatever the Sounds page plays."] },
 };
 
 local function layoutChannelColumns(holder, width)
@@ -2058,9 +2058,9 @@ RegisterModernPage(function(category, ui)
     end
 end);
 
--- ------------------------------------------------------------ Notifications
+-- ------------------------------------------------------------ Sounds
 RegisterModernPage(function(category, ui)
-    local cat, layout = ui.Subcategory(category, L["Notifications"],
+    local cat, layout = ui.Subcategory(category, L["Sounds"],
         L["Sounds for whispers and chat, and how they are played."]);
 
     ui.Header(layout, L["Whisper Sounds"]);
