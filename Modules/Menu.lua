@@ -8,6 +8,7 @@ local table = table;
 local type = type;
 local unpack = unpack;
 local string = string;
+local UIParent = UIParent;
 
 --set namespace
 setfenv(1, WIM);
@@ -46,6 +47,73 @@ local recentWhispers = {};
 local visibleWindows = {};
 
 local BLIP_CLEAR = "Interface\\AddOns\\"..addonTocName.."\\Sources\\Options\\Textures\\blipClear";
+
+local function getPointRelativeToUIParent (point, owner, relPoint, x, y)
+	-- Convert the given point from owner frame's coordinate system to UIParent
+	-- so the position persists even after the owner is destroyed
+	if not owner then
+		return point, UIParent, relPoint, x, y
+	end
+
+	x = x or 0
+	y = y or 0
+
+	-- Fallback if owner is nil, already UIParent, or has no valid screen rect
+	if not owner or owner == UIParent then
+		return point, UIParent, relPoint, x, y
+	end
+
+	local left, right, top, bottom = owner:GetLeft(), owner:GetRight(), owner:GetTop(), owner:GetBottom()
+	if not (left and right and top and bottom) then
+		-- Owner isn't laid out/visible yet; fall back to default center anchor or original args
+		return point, owner, relPoint, x, y
+	end
+
+	-- 1. Find the exact position of `relPoint` on `owner` (in owner's local coordinate space)
+	local anchorX, anchorY
+	if relPoint:find("LEFT") then
+		anchorX = left
+	elseif relPoint:find("RIGHT") then
+		anchorX = right
+	else
+		anchorX = (left + right) / 2
+	end
+
+	if relPoint:find("TOP") then
+		anchorY = top
+	elseif relPoint:find("BOTTOM") then
+		anchorY = bottom
+	else
+		anchorY = (top + bottom) / 2
+	end
+
+	-- 2. Apply the (x, y) offset in the owner's coordinate space, then convert to UIParent's scale
+	local scaleRatio = owner:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	local screenX = (anchorX + x) * scaleRatio
+	local screenY = (anchorY + y) * scaleRatio
+
+	-- 3. Express that exact screen coordinate relative to the same `relPoint` on UIParent
+	local uiWidth, uiHeight = UIParent:GetWidth(), UIParent:GetHeight()
+	local offsetX, offsetY
+
+	if relPoint:find("LEFT") then
+		offsetX = screenX
+	elseif relPoint:find("RIGHT") then
+		offsetX = screenX - uiWidth
+	else
+		offsetX = screenX - (uiWidth / 2)
+	end
+
+	if relPoint:find("TOP") then
+		offsetY = screenY - uiHeight
+	elseif relPoint:find("BOTTOM") then
+		offsetY = screenY
+	else
+		offsetY = screenY - (uiHeight / 2)
+	end
+
+	return point, UIParent, relPoint, offsetX, offsetY
+end
 
 -- strip the realm from a name so it compares the same written either way.
 local function realmKey(realm)
@@ -372,7 +440,11 @@ local function lastChatTime(win)
 end
 
 local function sortRanked(a, b)
-    return a.time > b.time;
+    if(a.time ~= b.time) then
+        return a.time > b.time;
+    end
+    -- time is in whole seconds: within one second, the window used last comes first.
+    return (a.win and a.win.lastActivity or 0) > (b.win and b.win.lastActivity or 0);
 end
 
 -- The Whispers list rules. Open windows and history entries are ranked together by when
@@ -474,7 +546,7 @@ local function sortWindows(a, b)
     if(db and db.menuSortActivity) then
         return a.lastActivity > b.lastActivity;
     else
-        return string.lower(a.theUser) < string.lower(b.theUser);
+        return a.wimMenuSortName < b.wimMenuSortName;
     end
 end
 
@@ -952,6 +1024,10 @@ local function createGroup(title, list, maxButtons, showNone, showHeader)
         end
         -- the Whispers section shows only the windows that pass the list rules.
         local list = self.displayList or self.list;
+        -- lower-case each name once here, not twice in every comparison.
+        for i=1, #list do
+            list[i].wimMenuSortName = string.lower(list[i].theUser);
+        end
         table.sort(list, sortWindows);
         local extra = self.extra;
         local total = #list + (extra and #extra or 0);
@@ -1219,7 +1295,7 @@ local function createMenu()
     -- nil = off the owner's corner (minimap button), "beside" = next to it with the
     -- tops or bottoms aligned (a dropdown row), "below" = above or below it with
     -- the sides aligned (a data broker bar). The skin's edgeOffsets are the margin
-    -- around the visible frame, so shift by them to sit the visible edge flush.
+    -- around the visible frame, so shift by them to sit the visible edge flushed
     menu.AnchorTo = function(self, owner, placement)
         local point, relPoint = GetMenuGrowthAnchor(owner);
         local vert = point:find("TOP") and "TOP" or "BOTTOM";
@@ -1234,7 +1310,7 @@ local function createMenu()
         local x = (horiz == "RIGHT") and (offsets[2] or 0) or -(offsets[1] or 0);
         local y = (vert == "TOP") and (offsets[3] or 0) or -(offsets[4] or 0);
         self:ClearAllPoints();
-        self:SetPoint(point, owner, relPoint, x, y);
+        self:SetPoint(getPointRelativeToUIParent(point, owner, relPoint, x, y));
     end
     -- Show the menu at a launcher. hover = true when it was opened by mousing over the
     -- launcher: it then closes like a tooltip once the cursor leaves both. A click
@@ -1246,6 +1322,11 @@ local function createMenu()
         self:Show();
     end
     menu:SetScript("OnHide", function(self)
+		if self._hideTimer then
+			self._hideTimer:Cancel();
+			self._hideTimer = nil;
+		end
+		self:SetAlpha(1); -- reset alpha if used to hide.
         self.hoverOwner = nil;
     end);
     menu:SetScript("OnShow", function(self)
@@ -1266,15 +1347,47 @@ local function createMenu()
         libs.DropDownMenu.CloseDropDownMenus();
     end);
 
+	menu.PseudoHide = function(self)
+		self:SetAlpha(0);
+		self._hideTimer = _G.C_Timer.NewTimer(1, function()
+			self:Hide();
+			self._hideTimer = nil;
+		end);
+	end;
+
+	menu._IsShown = menu.IsShown;
+	menu.IsShown = function(self)
+		return self._hideTimer == nil and self:_IsShown();
+	end;
+
+	local resetPseudoHide = function(self)
+		if self._hideTimer then
+			self._hideTimer:Cancel();
+			self._hideTimer = nil;
+		end
+		self:SetAlpha(1); -- reset alpha if used to hide.
+	end;
+
+	_G.hooksecurefunc(menu, "Show", resetPseudoHide);
+	_G.hooksecurefunc(menu, "Hide", resetPseudoHide);
+
     return menu;
 end
 
+
+-- A refresh sorts every window made this session. The menu refreshes itself
+-- when it opens (OnShow), so while it is closed a window change needs none.
+local function refreshIfShown()
+    if(WIM.Menu and WIM.Menu:IsShown()) then
+        WIM.Menu:Refresh();
+    end
+end
 
 function Menu:OnWindowCreated(obj)
     -- add obj to specified list & Update
     if(obj.type == "whisper" or obj.type == "chat") then
         utils.table.addToTableUnique(lists[obj.type], obj);
-        WIM.Menu:Refresh();
+        refreshIfShown();
     end
 end
 
@@ -1283,14 +1396,14 @@ function Menu:OnWindowDestroyed(obj)
     obj.widgets.close.forceShift = nil;
     if(obj.type == "whisper" or obj.type == "chat") then
         utils.table.removeFromTable(lists[obj.type], obj);
-        WIM.Menu:Refresh();
+        refreshIfShown();
     end
 end
 
 function Menu:OnWindowPopped(obj)
     -- check status of obj to specified list & Update
     if(obj.type == "whisper" or obj.type == "chat") then
-        WIM.Menu:Refresh();
+        refreshIfShown();
     end
 end
 

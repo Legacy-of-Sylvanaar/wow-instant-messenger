@@ -546,7 +546,7 @@ WIM.AddLocale("zhTW", {
     ["Delete Old Messages"] = "刪除舊訊息", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Chat Sounds"] = "獨立聊天音效", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Whisper Sounds"] = "獨立密語音效", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Do not play sounds for this channel, whatever the Notifications page plays."] = "無論通知頁面如何設定，都不為此頻道播放音效。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
+    ["Do not play sounds for this channel, whatever the Sounds page plays."] = "無論音效頁面如何設定，都不為此頻道播放音效。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Do not record history for this channel, whatever History > Recording records."] = "無論「紀錄 > 錄製」如何設定，都不記錄此頻道的紀錄。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Draws the frame background only around the panels, so a clear panel background (None or Transparent) shows the game world behind the viewer."] = "僅在面板周圍繪製框架背景，因此清空的面板背景（無或透明）會顯示檢視器後方的遊戲世界。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Each message is prefixed with the time it arrived."] = "每則訊息前顯示收到的時間。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
@@ -633,7 +633,6 @@ WIM.AddLocale("zhTW", {
     ["New windows that would overlap are offset in the chosen direction. Whisper windows do not cascade while Group Whispers is on, nor chat windows while Group Chat Windows is on. Applies to windows opened after the change."] = "會重疊的新視窗將沿所選方向錯開。「密語分組」開啟時密語視窗不階梯排列，「聊天視窗分組」開啟時聊天視窗不階梯排列。適用於變更後開啟的視窗。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["No one (GM whispers only)"] = "無人（僅 GM 密語）", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Nothing is recorded except game master whispers."] = "除遊戲管理員的密語外不記錄任何內容。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Notifications"] = "通知", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Oldest conversation first."] = "最早的對話優先。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Only While in an Instance"] = "僅在副本中", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Open History Viewer"] = "開啟紀錄檢視器", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
@@ -804,4 +803,6 @@ WIM.AddLocale("zhTW", {
 	["Streaming Mode"] = "串流模式",
 	["Protect the privacy of players you chat with by hiding their full name and BattleTag."] = "透過隱藏玩家的全名和戰網暱稱來保護你聊天對象的隱私。",
 	["Choose %s in the game menu."] = "請在遊戲選單中選擇「%s」。",
+	["Redirect Slash Commands"] = "重定向斜線命令",
+	["Redirect slash commands to the game's chat box in order to avoid certain protected actions from being blocked."] = "將斜線命令重定向到遊戲聊天框，以避免某些受保護的操作被阻止。",
 });

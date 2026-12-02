@@ -545,7 +545,7 @@ local translations = {
     ["Delete Old Messages"] = "Eliminar mensajes antiguos", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Chat Sounds"] = "Sonidos de chat distintos", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Whisper Sounds"] = "Sonidos de susurro distintos", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Do not play sounds for this channel, whatever the Notifications page plays."] = "No reproducir sonidos para este canal, independientemente de la página Notificaciones.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
+    ["Do not play sounds for this channel, whatever the Sounds page plays."] = "No reproducir sonidos para este canal, independientemente de lo que se reproduzca en la página Sonidos.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Do not record history for this channel, whatever History > Recording records."] = "No grabar historial de este canal, independientemente de Historial > Grabación.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Draws the frame background only around the panels, so a clear panel background (None or Transparent) shows the game world behind the viewer."] = "Dibuja el fondo del marco solo alrededor de los paneles, de modo que un fondo de panel despejado (Ninguno o Transparente) muestre el mundo del juego detrás del visor.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Each message is prefixed with the time it arrived."] = "Cada mensaje va precedido de la hora en que llegó.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
@@ -632,7 +632,6 @@ local translations = {
     ["New windows that would overlap are offset in the chosen direction. Whisper windows do not cascade while Group Whispers is on, nor chat windows while Group Chat Windows is on. Applies to windows opened after the change."] = "Las ventanas nuevas que se solaparían se desplazan en la dirección elegida. Las ventanas de susurro no se ponen en cascada mientras «Agrupar susurros» está activado, ni las de chat mientras «Agrupar ventanas de chat» lo está. Se aplica a las ventanas abiertas tras el cambio.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["No one (GM whispers only)"] = "Nadie (solo susurros de MJ)", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Nothing is recorded except game master whispers."] = "No se graba nada salvo los susurros de los maestros del juego.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Notifications"] = "Notificaciones", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Oldest conversation first."] = "La conversación más antigua primero.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Only While in an Instance"] = "Solo dentro de una instancia", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Open History Viewer"] = "Abrir el visor de historial", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
@@ -803,6 +802,8 @@ local translations = {
     ["Streaming Mode"] = "Modo de transmisión",
     ["Protect the privacy of players you chat with by hiding their full name and BattleTag."] = "Protege la privacidad de los jugadores con los que chateas ocultando su nombre completo y BattleTag.",
     ["Choose %s in the game menu."] = "Elige %s en el menú del juego.",
+    ["Redirect Slash Commands"] = "Redirigir comandos de barra",
+    ["Redirect slash commands to the game's chat box in order to avoid certain protected actions from being blocked."] = "Redirige los comandos de barra al cuadro de chat del juego para evitar que ciertas acciones protegidas sean bloqueadas.",
 };
 
 if WIM.getLocale() == "esES" then

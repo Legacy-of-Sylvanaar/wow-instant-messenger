@@ -23,6 +23,7 @@ local string = string;
 local IsShiftKeyDown = IsShiftKeyDown;
 local select = select;
 local pairs = pairs;
+local ipairs = ipairs;
 local type = type;
 local tostring = tostring;
 local unpack = unpack;
@@ -70,6 +71,9 @@ db_defaults.displayColors = {
 
 -- streamer mode setting
 db_defaults.streamMode = false;
+
+-- Whether to redirect slash commands to the game's chat box.
+db_defaults.redirectSlashCommands = true;
 
 -- The input field takes the color of the chat type it sends as, like
 -- the game's own chat box. A Modern skin option, inert under other
@@ -170,22 +174,21 @@ db_defaults.tabAdvance = false;
 db_defaults.clampToScreen = true;
 
 db_defaults.formatting = {
-                bracketing = {
-                                enabled = true,
-                                type = 1,
-                },
+	bracketing = {
+		enabled = true,
+		type = 1,
+	},
 };
 
-
 WIM.lists.bracketing = {
-                [1] = {
-                                [1] = "[",
-                                [2] = "]"
-                },
-                [2] = {
-                                [1] = "<",
-                                [2] = ">"
-                },
+	[1] = {
+		[1] = "[",
+		[2] = "]"
+	},
+	[2] = {
+		[1] = "<",
+		[2] = ">"
+	},
 }
 
 local WindowSoupBowl = {
@@ -205,37 +208,37 @@ local FadeProps = {
 };
 
 local cascadeDirection = {
-        {0, 25},        -- Up
-        {0, -25},       -- Down
-        {-50, 0},       -- Left
-        {50, 0},        -- Right
-        {-50, 25},      -- Up & Left
-        {50, 25},       -- Up & Right
-        {-50, -25},     -- Down & Left
-        {50, -25},      -- Down & Right
+	{ 0,   25 },    -- Up
+	{ 0,   -25 },   -- Down
+	{ -50, 0 },     -- Left
+	{ 50,  0 },     -- Right
+	{ -50, 25 },    -- Up & Left
+	{ 50,  25 },    -- Up & Right
+	{ -50, -25 },   -- Down & Left
+	{ 50,  -25 },   -- Down & Right
 };
 
-local GameClients = { -- thank you MysticalOS
-    ["BSAp"] = nil, --Battle.net Mobile "Interface\\FriendsFrame\\Battlenet-Battleneticon"
-    ["WoW"] = nil, --World of Warcraft
-    ["S2"] = 'sc2', --Starcraft 2 "Interface\\FriendsFrame\\Battlenet-Sc2icon"
-    ["D3"] = 'd3', --Diablo 3 "Interface\\FriendsFrame\\Battlenet-D3icon"
-    ["WTCG"] = 'hs', --Hearthstone "Interface\\FriendsFrame\\Battlenet-WTCGicon"
-    ["App"] = nil, --Battle.net Client
-    ["Hero"] = 'hots', --Heroes of the Storm "Interface\\FriendsFrame\\Battlenet-HotSicon"
-    ["Pro"] = 'ow', --Overwatch "Interface\\FriendsFrame\\Battlenet-Overwatchicon"
-    ["CLNT"] = nil, --Battle.net Client alternate (Unused?)
-    ["S1"] = 'sc1', --Starcraft 1
-    ["DST2"] = 'dsty2', --Destiny 2
-    ["VIPR"] = 'vipr', --COD
-    ["ODIN"] = 'vipr', --COD MW
-    ["LAZR"] = 'vipr', --COD MW2
-    ["ZEUS"] = 'vipr', --COD BOCW
-    ["W3"] = nil, --Warcraft 3 Reforged
-    ["RTRO"] = nil, --Blizzard Arcane
-    ["WLBY"] = nil, --Crash 4
-    ["OSI"] = 'd3' --Diablo 2
-}
+local GameClients = {   -- thank you MysticalOS
+	["BSAp"] = nil,     --Battle.net Mobile "Interface\\FriendsFrame\\Battlenet-Battleneticon"
+	["WoW"] = nil,      --World of Warcraft
+	["S2"] = 'sc2',     --Starcraft 2 "Interface\\FriendsFrame\\Battlenet-Sc2icon"
+	["D3"] = 'd3',      --Diablo 3 "Interface\\FriendsFrame\\Battlenet-D3icon"
+	["WTCG"] = 'hs',    --Hearthstone "Interface\\FriendsFrame\\Battlenet-WTCGicon"
+	["App"] = nil,      --Battle.net Client
+	["Hero"] = 'hots',  --Heroes of the Storm "Interface\\FriendsFrame\\Battlenet-HotSicon"
+	["Pro"] = 'ow',     --Overwatch "Interface\\FriendsFrame\\Battlenet-Overwatchicon"
+	["CLNT"] = nil,     --Battle.net Client alternate (Unused?)
+	["S1"] = 'sc1',     --Starcraft 1
+	["DST2"] = 'dsty2', --Destiny 2
+	["VIPR"] = 'vipr',  --COD
+	["ODIN"] = 'vipr',  --COD MW
+	["LAZR"] = 'vipr',  --COD MW2
+	["ZEUS"] = 'vipr',  --COD BOCW
+	["W3"] = nil,       --Warcraft 3 Reforged
+	["RTRO"] = nil,     --Blizzard Arcane
+	["WLBY"] = nil,     --Crash 4
+	["OSI"] = 'd3'      --Diablo 2
+};
 
 windowsByAge = {};
 
@@ -246,7 +249,12 @@ local FormattingCalls = {}; -- functions which are passed events to be formatted
 
 local StringModifiers = {}; -- registered functions which will be used to format the message part of the string.
 
-local editBoxSlug = { Deactivate = function () end };
+-- EditBox Slug Functions - used to mimic an EditBox in case something else is trying to modify the default chat frame while WIM is utilizing it.
+local editBoxSlug = {};
+local _slugs = { "Deactivate", "Hide", "SetAlpha", "EnableMouse" };
+for _, slug in ipairs(_slugs) do
+	editBoxSlug[slug] = function() end
+end
 
 -- Window's Parent (Container for all Windows)
 WindowParent = _G.CreateFrame("Frame", "WIM_UIParent", _G.UIParent);
@@ -1857,8 +1865,9 @@ local function createWindow(userName, wtype, onBeforeReturn)
 			onBeforeReturn(obj);
 		end
 		CallModuleFunction("OnWindowCreated", obj);
-        table.insert(windowsByAge, obj);
-        table.sort(windowsByAge, function(a, b) return a.age > b.age; end);
+        -- loadWindowDefaults just set this window's age to now, so it is the
+        -- newest: put it first instead of sorting every window again.
+        table.insert(windowsByAge, 1, obj);
         return obj;
     else
         -- must create new object
@@ -1885,8 +1894,9 @@ local function createWindow(userName, wtype, onBeforeReturn)
 			onBeforeReturn(f);
 		end
 		CallModuleFunction("OnWindowCreated", f);
-        table.insert(windowsByAge, f);
-        table.sort(windowsByAge, function(a, b) return a.age > b.age; end);
+        -- loadWindowDefaults just set this window's age to now, so it is the
+        -- newest: put it first instead of sorting every window again.
+        table.insert(windowsByAge, 1, f);
         return f;
     end
 end
@@ -2798,7 +2808,7 @@ RegisterWidgetTrigger("msg_box", "whisper,w2w", "OnTabPressed", function(self)
 -- might have to add options for keyboard type selection for users not using a standard QWERTY keyboard.
 -- for example, on a German keyboard, the "/" character requires Shift + 7, so the key detection logic would need to account for that.
 RegisterWidgetTrigger("msg_box", "whisper,chat,w2w", "OnKeyDown", function(self, key)
-	if (key == "/" and not _G.IsShiftKeyDown() and self:GetText()) == "" then
+	if (key == "/" and not _G.IsShiftKeyDown() and self:GetText() == "" and db.redirectSlashCommands) then
 		local open = _G.ChatFrameUtil and _G.ChatFrameUtil.OpenChat or _G.ChatEdit_OpenChat;
 		open("/");
 		_G.C_Timer.After(0, function() self:SetText(""); end);

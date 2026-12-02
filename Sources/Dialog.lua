@@ -34,11 +34,9 @@ do
 		end
 
 		GameDialogMixin.OnShow(self);
-
-		_G.C_Timer.After(0, function ()
-			if (self.dialogInfo and self.dialogInfo.hideOnEscape) then
-				AddEscapeWindow(self);
-			end
+		_G.C_Timer.After(0, function()
+			self.CoverFrame:SetFrameLevel(self:GetFrameLevel() - 1);
+			AddEscapeWindow(self);
 		end);
 	end
 
