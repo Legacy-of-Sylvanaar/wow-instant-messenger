@@ -3,6 +3,7 @@
     <Script file="_.lua" />
 	<Script file="Debug.lua" />
 	<Script file="Compatibility.lua" />
+	<Script file="GameClient.lua" />
 	<Script file="Color.lua" />
 	<Script file="BNet.lua" />
 	<Script file="Format.lua" />

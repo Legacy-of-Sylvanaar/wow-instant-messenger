@@ -544,7 +544,7 @@ WIM.AddLocale("koKR", {
     ["Delete Old Messages"] = "오래된 메시지 삭제", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Chat Sounds"] = "대화 유형별 소리", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Whisper Sounds"] = "귓속말 발신자별 소리", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Do not play sounds for this channel, whatever the Notifications page plays."] = "알림 페이지 설정과 상관없이 이 채널의 소리를 재생하지 않습니다.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
+    ["Do not play sounds for this channel, whatever the Sounds page plays."] = "사운드 페이지 설정과 상관없이 이 채널의 소리를 재생하지 않습니다.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Do not record history for this channel, whatever History > Recording records."] = "기록 > 녹화 설정과 상관없이 이 채널의 기록을 남기지 않습니다.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Draws the frame background only around the panels, so a clear panel background (None or Transparent) shows the game world behind the viewer."] = "창 배경을 패널 주변에만 그려서, 패널 배경이 비어 있으면(없음 또는 투명) 뷰어 뒤의 게임 월드가 보입니다.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Each message is prefixed with the time it arrived."] = "각 메시지 앞에 도착 시각을 붙입니다.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
@@ -631,7 +631,6 @@ WIM.AddLocale("koKR", {
     ["New windows that would overlap are offset in the chosen direction. Whisper windows do not cascade while Group Whispers is on, nor chat windows while Group Chat Windows is on. Applies to windows opened after the change."] = "겹칠 새 창을 선택한 방향으로 어긋나게 배치합니다. \"귓속말 묶기\"가 켜져 있으면 귓속말 창은, \"대화 창 묶기\"가 켜져 있으면 대화 창은 계단식으로 배치되지 않습니다. 변경 후 열린 창에 적용됩니다.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["No one (GM whispers only)"] = "아무도 안 함 (GM 귓속말만)", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Nothing is recorded except game master whispers."] = "게임 마스터 귓속말 외에는 기록하지 않습니다.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Notifications"] = "알림", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Oldest conversation first."] = "가장 오래된 대화부터.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Only While in an Instance"] = "인스턴스 안에서만", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Open History Viewer"] = "기록 뷰어 열기", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation

@@ -4,6 +4,7 @@ local _G = _G;
 local table = table;
 local string = string;
 local pairs = pairs;
+local ipairs = ipairs;
 local tostring = tostring;
 local tonumber = tonumber;
 local select = select;
@@ -23,7 +24,7 @@ local CategoryMap = options.categoryMap;
 --
 -- The page tree groups settings by what users look for, not by engine:
 -- Conversations (what WIM captures), Windows (when and where windows
--- appear), Appearance, Notifications, Privacy & Filtering, History.
+-- appear), Appearance, Sounds, Privacy & Filtering, History.
 --
 -- Every page is a native vertical-layout page. Content without a native
 -- control (grids, browsers, previews, swatches) sits inside custom
@@ -400,6 +401,11 @@ local function addPopRulesSection(cat, layout, ui, winType, headerName)
         stateDB = stateDB,
         onInit = situationRowInit,
         getExtent = situationExtent(winType),
+		resetDefaults = function()
+			local default = {};
+			utils.table.copyTable(db_defaults.pop_rules[winType], default);
+			db.pop_rules[winType] = default;
+		end
     });
     if (init and init.AddSearchTags) then
         init:AddSearchTags(L["Pop Up on Send"], L["Pop Up on Receive"],
@@ -617,7 +623,7 @@ options.RegisterModernRefresh(function()
     end
 end);
 
-local function addColorPanel(ui, layout, colors)
+local function addColorPanel(ui, layout, colors, resetDefaults)
     local tags = { _G.COLORS or L["Colors"] };
     for i = 1, #colors do
         table.insert(tags, colors[i].label);
@@ -628,6 +634,7 @@ local function addColorPanel(ui, layout, colors)
         colors = colors,
         onInit = colorPanelInit,
         searchTags = tags,
+		resetDefaults = resetDefaults
     });
 end
 
@@ -997,7 +1004,7 @@ local channelToggles = {
     { key = "neverSuppress", label = L["Never Suppress"],      help = L["Never suppress messages from the default chat frame. Overrides 'Show Only in WIM' under Windows > Pop-up Rules."] },
     { key = "showAlerts",    label = L["Launcher Alerts"],     help = L["Show an unread message badge on the WIM launcher icons. Off by default for channels."] },
     { key = "noHistory",     label = L["No History"],          help = L["Do not record history for this channel, whatever History > Recording records."] },
-    { key = "noSound",       label = L["No Sound"],            help = L["Do not play sounds for this channel, whatever the Notifications page plays."] },
+    { key = "noSound",       label = L["No Sound"],            help = L["Do not play sounds for this channel, whatever the Sounds page plays."] },
 };
 
 local function layoutChannelColumns(holder, width)
@@ -1377,7 +1384,21 @@ RegisterModernPage(function(category, ui)
             table.insert(gridTags, gridColumns[c].label);
         end
         ui.Custom(layout, "WIM3SettingsChatTypeListTemplate",
-            { onInit = chatTypeGridInit, extent = GRID_EXTENT, searchTags = gridTags });
+            {
+				onInit = chatTypeGridInit,
+				extent = GRID_EXTENT,
+				searchTags = gridTags,
+				resetDefaults = function()
+					for _, chatType in ipairs(chatTypeRows) do
+						local key = chatType.key;
+						local module = chatType.module;
+						local default = {};
+						utils.table.copyTable(db_defaults.chat[key], default);
+						db.chat[key] = default;
+						modules[module]:Disable();
+					end
+				end
+			});
     end
 
     do
@@ -1394,6 +1415,11 @@ RegisterModernPage(function(category, ui)
             channelType = "world",
             list = function() return (GetOptionsChannelList and GetOptionsChannelList(true)) or {}; end,
             onInit = channelRowInit,
+			resetDefaults = function()
+				local default = {}
+				utils.table.copyTable(db_defaults.chat.world.channelSettings, default);
+				db.chat.world.channelSettings = default;
+			end
         });
 
         ui.Header(layout, L["Custom Channels"]);
@@ -1407,6 +1433,11 @@ RegisterModernPage(function(category, ui)
             channelType = "custom",
             list = function() return (GetOptionsChannelList and GetOptionsChannelList(false)) or {}; end,
             onInit = channelRowInit,
+			resetDefaults = function()
+				local default = {}
+				utils.table.copyTable(db_defaults.chat.custom.channelSettings, default);
+				db.chat.custom.channelSettings = default;
+			end
         });
     end
 
@@ -1423,6 +1454,11 @@ RegisterModernPage(function(category, ui)
             channelType = "community",
             list = function() return (GetOptionsCommunityList and GetOptionsCommunityList()) or {}; end,
             onInit = channelRowInit,
+			resetDefaults = function()
+				local default = {}
+				utils.table.copyTable(db_defaults.chat.community.channelSettings, default);
+				db.chat.community.channelSettings = default;
+			end
         });
 
         ui.Header(layout, L["Maintenance"]);
@@ -1680,34 +1716,6 @@ RegisterModernPage(function(category, ui)
             L["Shows the row of shortcut buttons on message windows. Turning this off takes effect after the next interface reload."],
             function(value) EnableModule("ShortcutBar", value); end);
 
-		-- -- modern-only skin theming note
-		-- local themingNoteHolder;
-        -- local function ensureThemingNote()
-        --     if (not themingNoteHolder) then
-        --         local noteHolder = CreateFrame("Frame");
-        --         noteHolder:Hide();
-        --         local text = noteHolder:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
-        --         text:SetPoint("TOPLEFT", 37, -8);
-        --         text:SetPoint("TOPRIGHT", -37, -8);
-        --         text:SetJustifyH("LEFT");
-        --         text:SetSpacing(3);
-        --         text:SetTextColor(.8, .8, .8);
-        --         text:SetText(L["These settings style WIM's modern-only skins (such as WIM Modern), which are built from the game's own interface art. They are available while a modern-only skin is selected on the Skin page; with a classic skin active they are greyed out."]);
-        --         noteHolder.text = text;
-        --         themingNoteHolder = noteHolder;
-        --     end
-        --     return themingNoteHolder;
-        -- end
-        -- ui.Custom(layout, "WIM3SettingsNoteTemplate", {
-        --     onInit = options.HolderRowInit(ensureThemingNote),
-        --     -- Measured from the localized text; the template height
-        --     -- clipped longer translations.
-        --     getExtent = function()
-        --         local width = (options.SettingsListWidth and options.SettingsListWidth() or 600) - 74;
-        --         return 16 + math.ceil(options.WrappedHeight(ensureThemingNote().text, width));
-        --     end,
-        -- });
-
 		local function backgroundItems()
             local items = {};
             local list = GetChromeBackgrounds and GetChromeBackgrounds() or {};
@@ -1818,7 +1826,16 @@ RegisterModernPage(function(category, ui)
         local cat, layout = ui.Subcategory(folder, L["Font"],
         L["Message font, outline, and size."]);
         ui.Custom(layout, "WIM3SettingsFontBrowserTemplate",
-            { onInit = fontBrowserRowInit, searchTags = { L["Font"], L["Skin default"], "font" } });
+            {
+				onInit = fontBrowserRowInit,
+				searchTags = { L["Font"], L["Skin default"], "font" },
+				resetDefaults = function()
+					db.skin.suggest = db_defaults.skin.suggest;
+					db.skin.font = db_defaults.skin.font;
+					LoadSkin(db.skin.selected);
+				end
+			});
+
         local outlineList = {
             { text = L["None"],  value = "" },
             { text = L["Thin"],  value = "OUTLINE" },
@@ -1932,7 +1949,7 @@ RegisterModernPage(function(category, ui)
     do
         local _, layout = ui.Subcategory(folder, _G.COLORS or L["Colors"],
         L["Message colors."]);
-        addColorPanel(ui, layout, {
+		local colors = {
             { label = L["Messages Received"], key = "wispIn" },
             { label = L["Messages Sent"], key = "wispOut" },
             { label = L["Battle.net Received"], key = "BNwispIn" },
@@ -1942,7 +1959,13 @@ RegisterModernPage(function(category, ui)
             { label = L["Web Addresses"], key = "webAddress" },
             { label = L["History Preview Received"], key = "historyIn" },
             { label = L["History Preview Sent"], key = "historyOut" },
-        });
+        };
+        addColorPanel(ui, layout, colors, function ()
+			for _, color in ipairs(colors) do
+				local key = color.key;
+				utils.table.copyTable(db_defaults.displayColors[key], db.displayColors[key]);
+			end
+		end);
     end
 
     -- Everything the WIM Modern skin exposes, one section per surface;
@@ -2035,9 +2058,9 @@ RegisterModernPage(function(category, ui)
     end
 end);
 
--- ------------------------------------------------------------ Notifications
+-- ------------------------------------------------------------ Sounds
 RegisterModernPage(function(category, ui)
-    local cat, layout = ui.Subcategory(category, L["Notifications"],
+    local cat, layout = ui.Subcategory(category, L["Sounds"],
         L["Sounds for whispers and chat, and how they are played."]);
 
     ui.Header(layout, L["Whisper Sounds"]);
@@ -2123,9 +2146,13 @@ RegisterModernPage(function(category, ui)
         "block", "ignore", "filter", "spam");
     -- The known-senders switch drives two entries of that list, so it is
     -- inert while the list is not running.
-    local knownSenders = ui.Tags(ui.CustomCheckbox(cat, L["Known Senders Only"],
-        false, knownSendersGet, knownSendersSet,
-        L["Friends, Battle.net friends, guild members, and your current party and raid get through; whispers from anyone else are ignored. This drives the two WhisperSelect entries in the filter list below."]),
+    local knownSenders = ui.Tags(
+			ui.CustomCheckbox(
+				cat,
+				L["Known Senders Only"],
+				false, knownSendersGet, knownSendersSet,
+				L["Friends, Battle.net friends, guild members, and your current party and raid get through; whispers from anyone else are ignored. This drives the two WhisperSelect entries in the filter list below."]
+			),
         "block", "ignore", "privacy", "spam");
     ui.DependsOn(knownSenders, filterWhispers);
     ui.Custom(layout, "WIM3SettingsFilterListTemplate",
