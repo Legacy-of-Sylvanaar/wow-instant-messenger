@@ -257,6 +257,9 @@ WIM.AddLocale("ruRU", {
     ["Show Unread Messages"] = "Показать непрочитанные сообщения",
     ["Show All Windows"] = "Показать все окна",
     ["Hide All Windows"] = "Скрыть все окна",
+    ["This is an early development build. Expect bugs, missing features, and instability."] = "Это ранняя сборка в разработке. Возможны ошибки, отсутствие некоторых функций и нестабильная работа.",
+    ["This is a beta version. You may encounter bugs or unfinished features."] = "Это бета-версия. Возможны ошибки и незавершённые функции.",
+    ["Leave Feedback"] = "Оставить отзыв",
 
     --Emoticons.lua
     ["Also"] = "Также",
