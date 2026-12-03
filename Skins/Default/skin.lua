@@ -16,6 +16,8 @@ end
 -- Standard gold UI label color, for the panel title and section headers.
 local goldR, goldG, goldB = GameFontNormal:GetTextColor();
 
+WIM.utils.skin.registerAtlasFallback("friends-icon-addFriend", { path = "Interface\\Icons\\ACHIEVEMENT_REPUTATION_01" });
+
 --Default window skin
 local WIM_ClassicSkin = {
 	title = "WIM Classic",

@@ -1631,20 +1631,6 @@ end
 -- Root-page extras: the bug-report callout and the credits. Both are
 -- custom element rows with persistent holders reparented on display,
 -- like every other custom row.
-local function generateReportURL()
-	local interfaceVersion = utils.client.GetInterfaceVersion();
-	local tags = utils.client.GetTags();
-
-    return
-		"https://github.com/Legacy-of-Sylvanaar/wow-instant-messenger/issues/new?" ..
-		table.concat({
-			"template=bug_report.yml",
-			"game-version="..(table.concat(tags, " ").." ("..interfaceVersion..")"):gsub("+", "%%2B"),
-			"wim-version=" .. GetDisplayVersion(),
-			"labels=bug,".. table.concat(tags, ","):gsub("+", "%%2B")
-		}, "&");
-end
-local BUG_REPORT_URL = generateReportURL();
 
 -- The usable row width in the settings list, for sizing wrapped text.
 -- Falls back to the panel's usual width when the list is not built yet.
@@ -1704,14 +1690,9 @@ local function ensureBugReportHolder()
         link:SetPoint("BOTTOM", 0, inset - 4);
         link:SetText(L["Show GitHub Link"]);
         link:SetScript("OnClick", function()
-			WIM.utils.dialog.copy(BUG_REPORT_URL, L["Press Ctrl+C to copy the link, then open it in your browser."]);
+			ReportBug();
         end);
-        link:SetScript("OnEnter", function(self)
-            _G.GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
-            _G.GameTooltip:SetText(BUG_REPORT_URL, nil, nil, nil, nil, true);
-            _G.GameTooltip:AddLine(L["Click to show the link for copying."], 1, 1, 1);
-            _G.GameTooltip:Show();
-        end);
+
         link:SetScript("OnLeave", function()
             _G.GameTooltip:Hide();
         end);
@@ -1980,4 +1961,3 @@ frame:SetScript("OnEvent", function(self, event)
     end
     registerCategory();
 end);
-

@@ -256,6 +256,9 @@ WIM.AddLocale("koKR", {
     ["Show Unread Messages"] = "읽지 않은 메시지 표시",
     ["Show All Windows"] = "모든 창 표시",
     ["Hide All Windows"] = "모든 창 숨기기",
+    ["This is an early development build. Expect bugs, missing features, and instability."] = "초기 개발 빌드입니다. 버그, 누락된 기능 및 불안정성이 있을 수 있습니다.",
+    ["This is a beta version. You may encounter bugs or unfinished features."] = "베타 버전입니다. 버그나 미완성 기능이 있을 수 있습니다.",
+    ["Leave Feedback"] = "피드백 남기기",
 
     --Emoticons.lua
     ["Also"] = "기타",

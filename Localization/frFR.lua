@@ -257,6 +257,9 @@ WIM.AddLocale("frFR", {
     ["Show Unread Messages"] = "Afficher les messages non lus",
     ["Show All Windows"] = "Afficher tous les fenêtres",
     ["Hide All Windows"] = "Masquer toutes les fenêtres",
+    ["This is an early development build. Expect bugs, missing features, and instability."] = "Ceci est une version de développement précoce. Attendez-vous à des bugs, des fonctionnalités manquantes et de l'instabilité.",
+    ["This is a beta version. You may encounter bugs or unfinished features."] = "Ceci est une version bêta. Vous pourriez rencontrer des bugs ou des fonctionnalités inachevées.",
+    ["Leave Feedback"] = "Laisser un commentaire",
 
     --Emoticons.lua
     ["Also"] = "Également",
