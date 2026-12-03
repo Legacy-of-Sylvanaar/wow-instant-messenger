@@ -261,8 +261,8 @@ local WIM_ClassicSkin = {
                         location = "Interface\\Icons\\Ability_TownWatch",
                         invite = "Interface\\Icons\\INV_Misc_GroupNeedMore",
                         guild = "Interface\\Icons\\INV_Shirt_GuildTabard_01",
-                        friend = "friends-icon-addFriend",
-                        ignore = "Interface\\Buttons\\UI-GroupLoot-Pass-Up",
+                        friend = "Interface\\Icons\\ACHIEVEMENT_REPUTATION_01",
+                        ignore = "Interface\\Icons\\Spell_Holy_Silence",
                         rpprofile = "Interface\\Icons\\INV_Misc_Book_09",
                     }
                 }
