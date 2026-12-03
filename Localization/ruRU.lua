@@ -257,6 +257,9 @@ WIM.AddLocale("ruRU", {
     ["Show Unread Messages"] = "Показать непрочитанные сообщения",
     ["Show All Windows"] = "Показать все окна",
     ["Hide All Windows"] = "Скрыть все окна",
+    ["This is an early development build. Expect bugs, missing features, and instability."] = "Это ранняя сборка в разработке. Возможны ошибки, отсутствие некоторых функций и нестабильная работа.",
+    ["This is a beta version. You may encounter bugs or unfinished features."] = "Это бета-версия. Возможны ошибки и незавершённые функции.",
+    ["Leave Feedback"] = "Оставить отзыв",
 
     --Emoticons.lua
     ["Also"] = "Также",
@@ -545,7 +548,7 @@ WIM.AddLocale("ruRU", {
     ["Delete Old Messages"] = "Удалять старые сообщения", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Chat Sounds"] = "Отдельные звуки чата", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Whisper Sounds"] = "Отдельные звуки шёпота", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Do not play sounds for this channel, whatever the Notifications page plays."] = "Не воспроизводить звуки для этого канала, что бы ни было задано на странице «Уведомления».", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
+    ["Do not play sounds for this channel, whatever the Sounds page plays."] = "Не воспроизводить звуки для этого канала независимо от того, что воспроизводится на странице «Звуки».", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Do not record history for this channel, whatever History > Recording records."] = "Не записывать историю этого канала, что бы ни было задано в История > Запись.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Draws the frame background only around the panels, so a clear panel background (None or Transparent) shows the game world behind the viewer."] = "Рисует фон рамки только вокруг панелей, так что прозрачный фон панелей (Нет или Прозрачный) показывает игровой мир позади окна.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Each message is prefixed with the time it arrived."] = "Перед каждым сообщением выводится время его получения.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
@@ -632,7 +635,6 @@ WIM.AddLocale("ruRU", {
     ["New windows that would overlap are offset in the chosen direction. Whisper windows do not cascade while Group Whispers is on, nor chat windows while Group Chat Windows is on. Applies to windows opened after the change."] = "Новые окна, которые перекрывались бы, смещаются в выбранном направлении. Окна шёпотов не идут каскадом при включённом «Группировать шёпоты», окна чата — при включённом «Группировать окна чата». Относится к окнам, открытым после изменения.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["No one (GM whispers only)"] = "Никто (только шёпоты ГМ)", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Nothing is recorded except game master whispers."] = "Не записывается ничего, кроме шёпотов гейм-мастеров.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Notifications"] = "Уведомления", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Oldest conversation first."] = "Сначала самая старая беседа.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Only While in an Instance"] = "Только в подземелье", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Open History Viewer"] = "Открыть просмотр истории", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation

@@ -257,6 +257,9 @@ WIM.AddLocale("zhCN", {
     ["Show Unread Messages"] = "显示未读消息",
     ["Show All Windows"] = "显示所有窗口",
     ["Hide All Windows"] = "隐藏所有窗口",
+    ["This is an early development build. Expect bugs, missing features, and instability."] = "这是早期开发版本，可能存在错误、功能缺失和不稳定的情况。",
+    ["This is a beta version. You may encounter bugs or unfinished features."] = "这是测试版，可能会遇到错误或尚未完成的功能。",
+    ["Leave Feedback"] = "提交反馈",
 
     --Emoticons.lua
     ["Also"] = "也",
@@ -545,7 +548,7 @@ WIM.AddLocale("zhCN", {
     ["Delete Old Messages"] = "删除旧消息", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Chat Sounds"] = "独立聊天音效", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Whisper Sounds"] = "独立密语音效", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Do not play sounds for this channel, whatever the Notifications page plays."] = "无论通知页面如何设置，都不为此频道播放音效。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
+    ["Do not play sounds for this channel, whatever the Sounds page plays."] = "无论声音页面如何设置，都不为此频道播放音效。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Do not record history for this channel, whatever History > Recording records."] = "无论“记录 > 录制”如何设置，都不记录此频道的历史。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Draws the frame background only around the panels, so a clear panel background (None or Transparent) shows the game world behind the viewer."] = "仅在面板周围绘制框体背景，因此清空的面板背景（无或透明）会显示查看器后方的游戏世界。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Each message is prefixed with the time it arrived."] = "每条消息前显示收到的时间。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
@@ -632,7 +635,6 @@ WIM.AddLocale("zhCN", {
     ["New windows that would overlap are offset in the chosen direction. Whisper windows do not cascade while Group Whispers is on, nor chat windows while Group Chat Windows is on. Applies to windows opened after the change."] = "会重叠的新窗口将沿所选方向错开。“归组密语”开启时密语窗口不层叠，“归组聊天窗口”开启时聊天窗口不层叠。适用于更改后打开的窗口。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["No one (GM whispers only)"] = "无人（仅 GM 密语）", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Nothing is recorded except game master whispers."] = "除游戏管理员的密语外不记录任何内容。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Notifications"] = "通知", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Oldest conversation first."] = "最早的对话优先。", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Only While in an Instance"] = "仅在副本中", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Open History Viewer"] = "打开记录查看器", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation

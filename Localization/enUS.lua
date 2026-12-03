@@ -266,6 +266,9 @@ WIM.AddLocale("enUS", {
     ["Show Unread Messages"] = true,
     ["Show All Windows"] = true,
     ["Hide All Windows"] = true,
+    ["This is an early development build. Expect bugs, missing features, and instability."] = true,
+    ["This is a beta version. You may encounter bugs or unfinished features."] = true,
+    ["Leave Feedback"] = true,
 
     --Emoticons.lua
     ["Also"] = true,
@@ -546,7 +549,7 @@ WIM.AddLocale("enUS", {
     ["Delete Old Messages"] = true,
     ["Distinct Chat Sounds"] = true,
     ["Distinct Whisper Sounds"] = true,
-    ["Do not play sounds for this channel, whatever the Notifications page plays."] = true,
+    ["Do not play sounds for this channel, whatever the Sounds page plays."] = true,
     ["Do not record history for this channel, whatever History > Recording records."] = true,
     ["Draws the frame background only around the panels, so a clear panel background (None or Transparent) shows the game world behind the viewer."] = true,
     ["Each message is prefixed with the time it arrived."] = true,
@@ -633,7 +636,6 @@ WIM.AddLocale("enUS", {
     ["New windows that would overlap are offset in the chosen direction. Whisper windows do not cascade while Group Whispers is on, nor chat windows while Group Chat Windows is on. Applies to windows opened after the change."] = true,
     ["No one (GM whispers only)"] = true,
     ["Nothing is recorded except game master whispers."] = true,
-    ["Notifications"] = true,
     ["Oldest conversation first."] = true,
     ["Only While in an Instance"] = true,
     ["Open History Viewer"] = true,

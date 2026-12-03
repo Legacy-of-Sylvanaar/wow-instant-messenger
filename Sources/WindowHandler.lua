@@ -174,22 +174,21 @@ db_defaults.tabAdvance = false;
 db_defaults.clampToScreen = true;
 
 db_defaults.formatting = {
-                bracketing = {
-                                enabled = true,
-                                type = 1,
-                },
+	bracketing = {
+		enabled = true,
+		type = 1,
+	},
 };
 
-
 WIM.lists.bracketing = {
-                [1] = {
-                                [1] = "[",
-                                [2] = "]"
-                },
-                [2] = {
-                                [1] = "<",
-                                [2] = ">"
-                },
+	[1] = {
+		[1] = "[",
+		[2] = "]"
+	},
+	[2] = {
+		[1] = "<",
+		[2] = ">"
+	},
 }
 
 local WindowSoupBowl = {
@@ -209,37 +208,37 @@ local FadeProps = {
 };
 
 local cascadeDirection = {
-        {0, 25},        -- Up
-        {0, -25},       -- Down
-        {-50, 0},       -- Left
-        {50, 0},        -- Right
-        {-50, 25},      -- Up & Left
-        {50, 25},       -- Up & Right
-        {-50, -25},     -- Down & Left
-        {50, -25},      -- Down & Right
+	{ 0,   25 },    -- Up
+	{ 0,   -25 },   -- Down
+	{ -50, 0 },     -- Left
+	{ 50,  0 },     -- Right
+	{ -50, 25 },    -- Up & Left
+	{ 50,  25 },    -- Up & Right
+	{ -50, -25 },   -- Down & Left
+	{ 50,  -25 },   -- Down & Right
 };
 
-local GameClients = { -- thank you MysticalOS
-    ["BSAp"] = nil, --Battle.net Mobile "Interface\\FriendsFrame\\Battlenet-Battleneticon"
-    ["WoW"] = nil, --World of Warcraft
-    ["S2"] = 'sc2', --Starcraft 2 "Interface\\FriendsFrame\\Battlenet-Sc2icon"
-    ["D3"] = 'd3', --Diablo 3 "Interface\\FriendsFrame\\Battlenet-D3icon"
-    ["WTCG"] = 'hs', --Hearthstone "Interface\\FriendsFrame\\Battlenet-WTCGicon"
-    ["App"] = nil, --Battle.net Client
-    ["Hero"] = 'hots', --Heroes of the Storm "Interface\\FriendsFrame\\Battlenet-HotSicon"
-    ["Pro"] = 'ow', --Overwatch "Interface\\FriendsFrame\\Battlenet-Overwatchicon"
-    ["CLNT"] = nil, --Battle.net Client alternate (Unused?)
-    ["S1"] = 'sc1', --Starcraft 1
-    ["DST2"] = 'dsty2', --Destiny 2
-    ["VIPR"] = 'vipr', --COD
-    ["ODIN"] = 'vipr', --COD MW
-    ["LAZR"] = 'vipr', --COD MW2
-    ["ZEUS"] = 'vipr', --COD BOCW
-    ["W3"] = nil, --Warcraft 3 Reforged
-    ["RTRO"] = nil, --Blizzard Arcane
-    ["WLBY"] = nil, --Crash 4
-    ["OSI"] = 'd3' --Diablo 2
-}
+local GameClients = {   -- thank you MysticalOS
+	["BSAp"] = nil,     --Battle.net Mobile "Interface\\FriendsFrame\\Battlenet-Battleneticon"
+	["WoW"] = nil,      --World of Warcraft
+	["S2"] = 'sc2',     --Starcraft 2 "Interface\\FriendsFrame\\Battlenet-Sc2icon"
+	["D3"] = 'd3',      --Diablo 3 "Interface\\FriendsFrame\\Battlenet-D3icon"
+	["WTCG"] = 'hs',    --Hearthstone "Interface\\FriendsFrame\\Battlenet-WTCGicon"
+	["App"] = nil,      --Battle.net Client
+	["Hero"] = 'hots',  --Heroes of the Storm "Interface\\FriendsFrame\\Battlenet-HotSicon"
+	["Pro"] = 'ow',     --Overwatch "Interface\\FriendsFrame\\Battlenet-Overwatchicon"
+	["CLNT"] = nil,     --Battle.net Client alternate (Unused?)
+	["S1"] = 'sc1',     --Starcraft 1
+	["DST2"] = 'dsty2', --Destiny 2
+	["VIPR"] = 'vipr',  --COD
+	["ODIN"] = 'vipr',  --COD MW
+	["LAZR"] = 'vipr',  --COD MW2
+	["ZEUS"] = 'vipr',  --COD BOCW
+	["W3"] = nil,       --Warcraft 3 Reforged
+	["RTRO"] = nil,     --Blizzard Arcane
+	["WLBY"] = nil,     --Crash 4
+	["OSI"] = 'd3'      --Diablo 2
+};
 
 windowsByAge = {};
 
@@ -934,14 +933,14 @@ local function MessageWindow_Frame_OnUpdate(self, elapsed)
 					if (((window == self or window.parentWindow == self or self.isOnHyperLink or
 									self == helperFrame.attachedTo or
 									(EditBoxInFocus and EditBoxInFocus.parentWindow == self)) or
-								(window.tabStrip and window.tabStrip.selected.obj == self)) and
+								(window.tabStrip and window.tabStrip.selected and window.tabStrip.selected.obj == self)) and
 							(not self.fadedIn or self.delayFade)) then
 						self:fadeIn()
 						self.fadedIn = true;
 						self.delayFade = false;
 						self.delayFadeElapsed = 0;
 					elseif (window ~= self and window.parentWindow ~= self and not self.isOnHyperLink and
-							(not (window.tabStrip and window.tabStrip.selected.obj == self)) and
+							(not (window.tabStrip and window.tabStrip.selected and window.tabStrip.selected.obj == self)) and
 							helperFrame.attachedTo ~= self and
 							(not EditBoxInFocus or EditBoxInFocus.parentWindow ~= self) and self.fadedIn) then
 						if (self.delayFade) then

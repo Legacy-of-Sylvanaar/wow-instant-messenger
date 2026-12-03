@@ -31,9 +31,6 @@ end
 debug = false; -- turn debugging on and off. True whenever debugLevel >= 1.
 debugLevel = 0; -- 0 off, 1 normal, 2 verbose event tracing (Sources/DebugTrace.lua).
 useProtocol2 = true; -- test switch for new W2W Protocol. (Dev use only)
-local buildNumber = select(4, _G.GetBuildInfo());
-isModernApi = buildNumber >= 90001; -- Still needed for non synced invite API and for classID checks
-isForever = buildNumber >= 16000 and buildNumber < 20000
 
 constants = {}; -- constants such as class colors will be stored here. (includes female class names).
 modules = {}; -- module table. consists of all registerd WIM modules/plugins/skins. (treated the same).
@@ -896,3 +893,23 @@ function NextTick(func, waitMs)
 		end
 	end
 end
+
+function ReportBug()
+	local interfaceVersion = utils.client.GetInterfaceVersion();
+	local tags = utils.client.GetTags();
+
+	local buildInfo = GetCurrentBuildInfo();
+	local buildType = buildInfo.alpha and "Alpha," or buildInfo.beta and "Beta," or "";
+
+    local url =
+		"https://github.com/Legacy-of-Sylvanaar/wow-instant-messenger/issues/new?" ..
+		table.concat({
+			"template=bug_report.yml",
+			"game-version="..(table.concat(tags, " ").." ("..interfaceVersion..")"):gsub("+", "%%2B"),
+			"wim-version=" .. GetDisplayVersion(),
+			"labels="..buildType.."bug,".. table.concat(tags, ","):gsub("+", "%%2B")
+		}, "&");
+	-- Open the bug report URL in the default browser
+	WIM.utils.dialog.copy(url, L["Press Ctrl+C to copy the link, then open it in your browser."]);
+end
+

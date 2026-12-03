@@ -257,6 +257,9 @@ WIM.AddLocale("deDE", {
     ["Show Unread Messages"] = "Zeige ungelesene Nachrichten",
     ["Show All Windows"] = "Zeige alle Fenster",
     ["Hide All Windows"] = "Verberge alle Fenster",
+    ["This is an early development build. Expect bugs, missing features, and instability."] = "Dies ist eine frühe Entwicklungsversion. Rechne mit Fehlern, fehlenden Funktionen und Instabilität.",
+    ["This is a beta version. You may encounter bugs or unfinished features."] = "Dies ist eine Betaversion. Es können Fehler oder unfertige Funktionen auftreten.",
+    ["Leave Feedback"] = "Feedback geben",
 
     -- Emoticons.lua --
     ["Also"] = "Auch",
@@ -544,7 +547,7 @@ WIM.AddLocale("deDE", {
     ["Delete Old Messages"] = "Alte Nachrichten löschen", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Chat Sounds"] = "Eigene Chat-Töne", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Distinct Whisper Sounds"] = "Eigene Flüster-Töne", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Do not play sounds for this channel, whatever the Notifications page plays."] = "Für diesen Kanal keine Töne abspielen, unabhängig von der Seite „Benachrichtigungen“.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
+    ["Do not play sounds for this channel, whatever the Sounds page plays."] = "Für diesen Kanal keine Töne abspielen, unabhängig davon, was auf der Seite „Sounds“ abgespielt wird.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Do not record history for this channel, whatever History > Recording records."] = "Für diesen Kanal keinen Verlauf aufzeichnen, unabhängig von Verlauf > Aufzeichnung.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Draws the frame background only around the panels, so a clear panel background (None or Transparent) shows the game world behind the viewer."] = "Zeichnet den Rahmenhintergrund nur um die Bereiche, sodass ein klarer Bereichshintergrund (Keiner oder Transparent) die Spielwelt hinter der Anzeige zeigt.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Each message is prefixed with the time it arrived."] = "Jeder Nachricht wird die Empfangszeit vorangestellt.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
@@ -631,7 +634,6 @@ WIM.AddLocale("deDE", {
     ["New windows that would overlap are offset in the chosen direction. Whisper windows do not cascade while Group Whispers is on, nor chat windows while Group Chat Windows is on. Applies to windows opened after the change."] = "Neue Fenster, die sich überlappen würden, werden in die gewählte Richtung versetzt. Flüsterfenster kaskadieren nicht, solange „Flüstern gruppieren“ aktiv ist, Chatfenster nicht, solange „Chatfenster gruppieren“ aktiv ist. Gilt für nach der Änderung geöffnete Fenster.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["No one (GM whispers only)"] = "Niemand (nur GM-Flüstern)", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Nothing is recorded except game master whispers."] = "Außer Gamemaster-Flüstern wird nichts aufgezeichnet.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
-    ["Notifications"] = "Benachrichtigungen", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Oldest conversation first."] = "Ältestes Gespräch zuerst.", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Only While in an Instance"] = "Nur in einer Instanz", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
     ["Open History Viewer"] = "Verlaufsanzeige öffnen", -- Google Translate placeholder until native language speaker can confirm locale or suggest corrected translation
