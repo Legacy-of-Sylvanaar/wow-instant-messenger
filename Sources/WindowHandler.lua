@@ -933,14 +933,14 @@ local function MessageWindow_Frame_OnUpdate(self, elapsed)
 					if (((window == self or window.parentWindow == self or self.isOnHyperLink or
 									self == helperFrame.attachedTo or
 									(EditBoxInFocus and EditBoxInFocus.parentWindow == self)) or
-								(window.tabStrip and window.tabStrip.selected.obj == self)) and
+								(window.tabStrip and window.tabStrip.selected and window.tabStrip.selected.obj == self)) and
 							(not self.fadedIn or self.delayFade)) then
 						self:fadeIn()
 						self.fadedIn = true;
 						self.delayFade = false;
 						self.delayFadeElapsed = 0;
 					elseif (window ~= self and window.parentWindow ~= self and not self.isOnHyperLink and
-							(not (window.tabStrip and window.tabStrip.selected.obj == self)) and
+							(not (window.tabStrip and window.tabStrip.selected and window.tabStrip.selected.obj == self)) and
 							helperFrame.attachedTo ~= self and
 							(not EditBoxInFocus or EditBoxInFocus.parentWindow ~= self) and self.fadedIn) then
 						if (self.delayFade) then
