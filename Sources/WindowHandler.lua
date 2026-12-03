@@ -2476,22 +2476,6 @@ RegisterWidgetTrigger("chat_display", "whisper,chat,w2w", "OnHyperlinkClick", fu
 		return;
 	end
 
-	if t == 'player' then
-		-- allow player click if shit-clicking to insert into WIM
-		if EditBoxInFocus and button == "LeftButton" and _G.IsModifiedClick() then
-			EditBoxInFocus:Insert(n);
-			return;
-
-		-- or if shift-clicking into another editbox or doing a who lookup
-		elseif not _G.IsModifiedClick() and button == "LeftButton" and winType == "whisper" then
-			return;
-
-		elseif button == "RightButton" and n == myself then
-			return;
-		end
-
-	end
-
 	-- Pass all other clicks to SetItemRef. The frame argument matters:
 	-- the player context menu anchors to the clicked chat frame and
 	-- silently refuses to open without one.
