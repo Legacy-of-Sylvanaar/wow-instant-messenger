@@ -48,10 +48,6 @@ armoryLinks = {
         title = "Warcraft Logs Classic",
         url = "https://classic.warcraftlogs.com/character/{eu/us}/{realm}/{user}"
     },
-	{
-		title = "Warcraft Logs Season of Mastery",
-		url = "https://sod.warcraftlogs.com/character/{eu/us}/{realm}/{user}"
-	}
 };
 
 -- patterns created by Sylvanaar & used in Prat
