@@ -237,6 +237,7 @@ end
 if(not isPrivateServer) then
     local info = {};
     info.text = "MENU_ARMORY";
+    info.preferNative = true;
     local armoryMenu = AddContextMenu(info.text, info);
         info.text = L["Profile Links"];
         info.notCheckable = true;
