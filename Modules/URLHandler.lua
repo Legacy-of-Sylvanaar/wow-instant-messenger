@@ -48,10 +48,6 @@ armoryLinks = {
         title = "Warcraft Logs Classic",
         url = "https://classic.warcraftlogs.com/character/{eu/us}/{realm}/{user}"
     },
-	{
-		title = "Warcraft Logs Season of Mastery",
-		url = "https://sod.warcraftlogs.com/character/{eu/us}/{realm}/{user}"
-	}
 };
 
 -- patterns created by Sylvanaar & used in Prat
@@ -237,6 +233,7 @@ end
 if(not isPrivateServer) then
     local info = {};
     info.text = "MENU_ARMORY";
+    info.preferNative = true;
     local armoryMenu = AddContextMenu(info.text, info);
         info.text = L["Profile Links"];
         info.notCheckable = true;
