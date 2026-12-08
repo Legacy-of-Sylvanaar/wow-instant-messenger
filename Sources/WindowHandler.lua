@@ -2476,6 +2476,11 @@ RegisterWidgetTrigger("chat_display", "whisper,chat,w2w", "OnHyperlinkClick", fu
 		return;
 	end
 
+	-- Questie compatibility - if handled, stop further processing
+	if utils.compat.Questie_OnHyperlinkClick(link, button) then
+		return;
+	end
+
 	-- Pass all other clicks to SetItemRef. The frame argument matters:
 	-- the player context menu anchors to the clicked chat frame and
 	-- silently refuses to open without one.
