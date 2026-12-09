@@ -102,6 +102,8 @@ function PlayerCache:CachePlayerInfo(player, info)
 
 	local _level, _class, _race, _guild;
 
+	player = Ambiguate(player, "none");
+
 	if (self.cache[player]) then
 		-- update existing cache entry
 		_level = self.cache[player][1]
