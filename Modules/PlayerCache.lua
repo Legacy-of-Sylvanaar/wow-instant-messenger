@@ -77,8 +77,9 @@ end
 function PlayerCache:OnInitialized()
 	-- generate player cache table
 	WIM.env.cache.playerCache = WIM.env.cache.playerCache or {};
-	WIM.env.cache.playerCache[WIM.env.realm] = WIM.env.cache.playerCache[WIM.env.realm] or {};
-	self.cache = WIM.env.cache.playerCache[WIM.env.realm];
+
+	-- deserialize cache data
+	self.cache = WIM.utils.table.deserializeBlob(WIM.env.cache.playerCache[WIM.env.realm]) or {};
 
 	-- clean cache and set up periodic cleaning
 	self:CleanCache();
@@ -95,6 +96,7 @@ function PlayerCache:OnInitialized()
 	self:RegisterEvent("CHAT_MSG_YELL");
 	self:RegisterEvent("CHAT_MSG_WHISPER");
 	self:RegisterEvent("WHO_LIST_UPDATE");
+	self:RegisterEvent("PLAYER_LOGOUT");
 end
 
 function PlayerCache:CachePlayerInfo(player, info)
@@ -205,6 +207,11 @@ function PlayerCache:WHO_LIST_UPDATE()
 		end
 	end
 end;
+
+function PlayerCache:PLAYER_LOGOUT()
+	-- serialize cache data and save
+	WIM.env.cache.playerCache[WIM.env.realm] = WIM.utils.table.serialize(self.cache);
+end
 
 -- This module will always remain running.
 PlayerCache.canDisable = false;
