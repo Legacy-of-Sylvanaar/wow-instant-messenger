@@ -11,6 +11,10 @@ local CACHE_TIMER_INTERVAL = 60; -- 1 minute in seconds
 local function getPlayerInfoFromTooltip(tooltip)
     local _, unit = tooltip:GetUnit()
 
+	if WIM.IsSecretValue(unit) then
+		return nil
+	end
+
     -- STAGE 1: Strict NPC & Hostility Filters
     -- Must exist, must be a player, must be controlled by a human, and must be friendly
     if not unit
