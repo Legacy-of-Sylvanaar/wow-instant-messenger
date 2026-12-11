@@ -26,8 +26,6 @@ local function getAtlasInfoRaw(name)
     return nil;
 end
 
-local DDM = WIM.libs.DropDownMenu;
-
 --set namespace
 setfenv(1, WIM);
 
@@ -391,39 +389,10 @@ local function createFilterFrame()
     win.byText:SetText(L["Filter By"]..":");
     win.byText:SetTextColor(_G.GameFontNormal:GetTextColor());
     win.byText:SetPoint("TOPLEFT", win.nameText, "BOTTOMLEFT", 0, -20);
-	win.by = DDM.Create_DropDownMenu(win:GetName().."By", win)
-	win.by:SetParent(win);
+    win.by = CreateFrame("DropdownButton", nil, win, "WowStyle1DropdownTemplate");
     win.by:SetPoint("TOPLEFT", win.byText, "TOPLEFT", win.byText:GetStringWidth()+8, 8);
-    win.by.click = function(self)
-            self = self or _G.this;
-            win.filter.type = self.value;
-            DDM.UIDropDownMenu_SetSelectedValue(win.by, self.value);
-            win.by:Hide();
-            win.by:Show();
-        end
-    win.by.init = function(self)
-            local info = {};
-            info.text = L["Pattern"];
-            info.value = 1;
-            info.func = win.by.click;
-            DDM.UIDropDownMenu_AddButton(info, DDM.UIDropDownMenu_MENU_LEVEL);
-            info = {};
-            info.text = L["User Type"];
-            info.value = 2;
-            info.func = win.by.click;
-            DDM.UIDropDownMenu_AddButton(info, DDM.UIDropDownMenu_MENU_LEVEL);
-            -- if(not win.isChat) then
-            --     local info = {};
-            --     info.text = L["Level"];
-            --     info.value = 3;
-            --     info.func = win.by.click;
-            --     DDM.UIDropDownMenu_AddButton(info, DDM.UIDropDownMenu_MENU_LEVEL);
-            -- end
-        end
-    win.by:SetScript("OnShow", function(self)
+    win.by:HookScript("OnShow", function(self)
             win.filter.type = win.filter.type or 1;
-            DDM.UIDropDownMenu_Initialize(self, self.init);
-            DDM.UIDropDownMenu_SetSelectedValue(self, win.filter.type);
             if(win.filter.type == 1) then
                 win.patternContainer:Show();
                 win.user:Hide();
@@ -574,35 +543,11 @@ local function createFilterFrame()
     win.level.classText:SetText(L["Apply to:"]);
     win.level.classText:SetPoint("TOPLEFT", 20, -70);
     win.level.classText:SetTextColor(_G.GameFontNormal:GetTextColor());
-	win.level.class = DDM.Create_DropDownMenu(win:GetName().."ClassList", win.level)
-	win.level.class:SetParent(win.level);
+    win.level.class = CreateFrame("DropdownButton", nil, win.level,
+        "WowStyle1DropdownTemplate");
     win.level.class:SetPoint("TOPLEFT", win.level.classText, "TOPLEFT", win.level.classText:GetStringWidth()+8, 8);
-    win.level.class.click = function(self)
-            self = self or _G.this;
-            win.filter.classSpecific = self.value;
-            DDM.UIDropDownMenu_SetSelectedValue(win.level.class, self.value);
-            win.level.class:Hide();
-            win.level.class:Show();
-        end
-    win.level.class.init = function(self)
-		local info = {};
-		info.text = L["All Classes"];
-		info.value = 0;
-		info.func = win.level.class.click;
-	    local classes = constants.classListEng;
-	    DDM.UIDropDownMenu_AddButton(info, DDM.UIDropDownMenu_MENU_LEVEL);
-	    for i=1, #classes do
-			info = {};
-			info.text = L[classes[i]];
-			info.value = constants.classes[L[classes[i]]].tag;
-			info.func = win.level.class.click;
-			DDM.UIDropDownMenu_AddButton(info, DDM.UIDropDownMenu_MENU_LEVEL);
-	    end
-    end
-    win.level.class:SetScript("OnShow", function(self)
+    win.level.class:HookScript("OnShow", function(self)
             win.filter.classSpecific = win.filter.classSpecific or 0;
-            DDM.UIDropDownMenu_Initialize(self, self.init);
-            DDM.UIDropDownMenu_SetSelectedValue(self, win.filter.classSpecific);
         end);
 
 
@@ -637,33 +582,9 @@ local function createFilterFrame()
     win.actionText:SetText(L["Action to Perform:"]);
     win.actionText:SetTextColor(_G.GameFontNormal:GetTextColor());
     win.actionText:SetPoint("TOPLEFT", win.received, "BOTTOMLEFT", 0, -20);
-	win.action = DDM.Create_DropDownMenu(win:GetName().."Action", win);
-	win.action:SetParent(win);
+    win.action = CreateFrame("DropdownButton", nil, win,
+        "WowStyle1DropdownTemplate");
     win.action:SetPoint("TOPLEFT", win.actionText, "TOPLEFT", win.actionText:GetStringWidth()+8, 8);
-    win.action.click = function(self)
-            self = self or _G.this;
-            win.filter.action = self.value;
-            DDM.UIDropDownMenu_SetSelectedValue(win.action, self.value);
-            win.action:Hide();
-            win.action:Show();
-        end
-    win.action.init = function(self)
-            local info = {};
-            info.text = L["Allow"];
-            info.value = 1;
-            info.func = win.action.click;
-            DDM.UIDropDownMenu_AddButton(info, DDM.UIDropDownMenu_MENU_LEVEL);
-            info = {};
-            info.text = L["Ignore"];
-            info.value = 2;
-            info.func = win.action.click;
-            DDM.UIDropDownMenu_AddButton(info, DDM.UIDropDownMenu_MENU_LEVEL);
-            info = {};
-            info.text = L["Block"];
-            info.value = 3;
-            info.func = win.action.click;
-            DDM.UIDropDownMenu_AddButton(info, DDM.UIDropDownMenu_MENU_LEVEL);
-        end
     win.actionNotify = CreateFrame("CheckButton", win:GetName().."Notify", win, "UICheckButtonTemplate");
     win.actionNotify:SetPoint("LEFT", win.action, "RIGHT", 130, 2);
     win.actionNotify.text = _G.getglobal(win.actionNotify:GetName().."Text");
@@ -676,10 +597,8 @@ local function createFilterFrame()
             win.filter.notify = self:GetChecked() and true or nil;
         end);
 
-    win.action:SetScript("OnShow", function(self)
+    win.action:HookScript("OnShow", function(self)
             win.filter.action = win.filter.action or 2;
-            DDM.UIDropDownMenu_Initialize(self, self.init);
-            DDM.UIDropDownMenu_SetSelectedValue(self, win.filter.action);
             if(win.filter.action ~= 3) then
                 win.actionNotify:Hide();
             else
@@ -918,19 +837,11 @@ local BY_ITEMS = {
     { value = 2, label = function() return L["User Type"]; end },
 };
 
-local function buildModernDropdowns(win)
-    if(win.wimModernDrops ~= nil) then return win.wimModernDrops; end
-    local ok1, action = _G.pcall(CreateFrame, "DropdownButton", nil, win,
-        "WowStyle1DropdownTemplate");
-    local ok2, class = _G.pcall(CreateFrame, "DropdownButton", nil, win.level,
-        "WowStyle1DropdownTemplate");
-    local ok3, by = _G.pcall(CreateFrame, "DropdownButton", nil, win,
-        "WowStyle1DropdownTemplate");
-    if(not (ok1 and action and ok2 and class and ok3 and by)) then
-        win.wimModernDrops = false;
-        return false;
-    end
+local function setupMenuUtilDropdowns(win)
+    if(win.wimMenuUtilDrops) then return; end
+    local action, class, by = win.action, win.level.class, win.by;
 
+    by:ClearAllPoints();
     by:SetPoint("LEFT", win.byText, "RIGHT", 12, 0);
     by:SetSize(140, 24);
     DarkenModernDropdown(by);
@@ -948,8 +859,8 @@ local function buildModernDropdowns(win)
                 end);
         end
     end);
-    win.byModern = by;
 
+    action:ClearAllPoints();
     action:SetPoint("LEFT", win.actionText, "RIGHT", 12, 0);
     action:SetSize(130, 24);
     DarkenModernDropdown(action);
@@ -967,7 +878,6 @@ local function buildModernDropdowns(win)
                 end);
         end
     end);
-    win.actionModern = action;
 
     local function classEntries()
         local list = { { value = 0, text = L["All Classes"] } };
@@ -978,6 +888,7 @@ local function buildModernDropdowns(win)
         end
         return list;
     end
+    class:ClearAllPoints();
     class:SetPoint("LEFT", win.level.classText, "RIGHT", 12, 0);
     class:SetSize(160, 24);
     DarkenModernDropdown(class);
@@ -995,9 +906,8 @@ local function buildModernDropdowns(win)
                 end);
         end
     end);
-    win.classModern = class;
 
-    win.RefreshModernDropdowns = function()
+    win.RefreshDropdowns = function()
         win.filter.type = win.filter.type or 1;
         for i=1, #BY_ITEMS do
             if(BY_ITEMS[i].value == win.filter.type) then
@@ -1020,8 +930,7 @@ local function buildModernDropdowns(win)
             end
         end
     end;
-    win.wimModernDrops = true;
-    return true;
+    win.wimMenuUtilDrops = true;
 end
 
 local function filterCheckboxes(win)
@@ -1058,7 +967,7 @@ local function styleFilterFrame(win)
     win.wimModernStyled = modern;
     local close = win.close;
     local chrome = modern and buildModernChrome(win);
-    local drops = modern and buildModernDropdowns(win);
+    setupMenuUtilDropdowns(win);
     if(hasAtlas("checkbox-minimal") and hasAtlas("checkmark-minimal")) then
         local checks = filterCheckboxes(win);
         for i=1, #checks do
@@ -1135,14 +1044,6 @@ local function styleFilterFrame(win)
         win.title:ClearAllPoints();
         win.title:SetPoint("TOP", 0, -4);
         win.title:SetTextColor(_G.GameFontNormal:GetTextColor());
-        if(drops) then
-            win.action:Hide();
-            win.level.class:Hide();
-            win.by:Hide();
-            win.actionModern:Show();
-            win.classModern:Show();
-            win.byModern:Show();
-        end
     else
         if(win.wimModernChrome) then
             win.wimModernChrome:Hide();
@@ -1195,14 +1096,6 @@ local function styleFilterFrame(win)
         win.title:ClearAllPoints();
         win.title:SetPoint("TOPLEFT", 50, -20);
         win.title:SetTextColor(1, 1, 1);
-        if(win.actionModern) then
-            win.actionModern:Hide();
-            win.classModern:Hide();
-            win.byModern:Hide();
-            win.action:Show();
-            win.level.class:Show();
-            win.by:Show();
-        end
     end
 end
 
@@ -1231,8 +1124,8 @@ function ShowFilterFrame(filter, index, isChat)
     end
     filterFrame.title:SetText(filterFrame.saveIndex and L["Edit Filter"] or L["Add Filter"]);
     filterFrame.isChat = isChat;
-    if(filterFrame.wimModernStyled and filterFrame.RefreshModernDropdowns) then
-        filterFrame.RefreshModernDropdowns();
+    if(filterFrame.RefreshDropdowns) then
+        filterFrame.RefreshDropdowns();
     end
     filterFrame:Show();
 end

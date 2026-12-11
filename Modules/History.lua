@@ -24,8 +24,6 @@ local addToTableUnique = WIM.utils.table.addToTableUnique;
 local isAtlas2x = WIM.utils.skin.isAtlas2x;
 local useRedButton2x = not isAtlas2x("RedButton-Exit")
 
-local DDM = WIM.libs.DropDownMenu;
-
 -- C_Texture.GetAtlasInfo resolves helper mixins (Vector2DMixin) through
 -- the CALLING function's environment, so it must be wrapped in a function
 -- defined before the setfenv below: called directly from namespaced code
@@ -1848,18 +1846,8 @@ local function createHistoryViewer()
             win.StyleLoader(hv.loader_style == "native");
         end
 
-        -- Character selector: the modern dropdown control when the
-        -- skin opts in and the client has the Menu API, the classic
-        -- one otherwise.
-        local modernDrop = (hv.dropdown_style == "modern") and win.nav.userModern;
-        if(win.nav.userModern) then
-            win.nav.userModern:SetShown(modernDrop and true or false);
-            if(modernDrop) then
-                win.nav.userModern:OverrideText(win.USERLABEL
-                    or win.nav.user.describeUser(win.USER));
-            end
-        end
-        win.nav.user:SetShown(not modernDrop);
+        win.nav.user:OverrideText(win.USERLABEL
+            or win.nav.user.describeUser(win.USER));
 
         local divider = hv.divider_color;
         win.nav.border:SetColorTexture(divider[1], divider[2], divider[3], divider[4]);
@@ -1876,41 +1864,16 @@ local function createHistoryViewer()
         local headerAtlas = hv.header and hv.header.atlas;
         local headerInfo = headerAtlas and getAtlasInfo(headerAtlas);
         local border = win.nav.filters.border;
-        local filtersDrop = (hv.dropdown_style == "modern") and win.nav.filtersModern;
-        if(win.nav.filtersModern) then
-            win.nav.filtersModern:SetShown(filtersDrop and true or false);
-        end
-        win.nav.filters.text:SetShown(not filtersDrop);
-        win.nav.filters.header:SetShown(not filtersDrop);
+        win.nav.filters.menu:SetShown(true);
+        win.nav.filters.text:SetShown(false);
+        win.nav.filters.header:SetShown(false);
         -- The five filter rows need headerHeight + 100px + a small
         -- buffer, or the last row's highlight and delete button overlap
         -- the well's bottom border.
-        if(filtersDrop) then
-            -- The modern dropdown replaces the band entirely.
-            border:Hide();
-            win.nav.filters:SetHeight(133);
-            win.nav.filters.scroll:SetPoint("TOPLEFT", 0, -30);
-            win.nav.filtersModern:OverrideText(win.nav.filters.text:GetText() or L["Filters"]);
-        elseif(headerInfo) then
-            border:Show();
-            border:SetHeight(26);
-            border:SetPoint("TOPRIGHT", 2, 0);
-            win.nav.filters:SetHeight(131);
-            win.nav.filters.scroll:SetPoint("TOPLEFT", 0, -28);
-            border:SetAtlas(headerAtlas);
-            local extent = 26 / headerInfo.height;
-            if(extent > 1) then extent = 1; end
-            border:SetTexCoord(0, 1, 0, extent);
-            border:SetVertexColor(1, 1, 1, 1);
-        else
-            border:Show();
-            border:SetHeight(20);
-            border:SetPoint("TOPRIGHT", 0, 0);
-            win.nav.filters:SetHeight(125);
-            win.nav.filters.scroll:SetPoint("TOPLEFT", 0, -22);
-            border:SetTexCoord(0, 1, 0, 1);
-            border:SetColorTexture(strip[1], strip[2], strip[3], strip[4]);
-        end
+		border:Hide();
+		win.nav.filters:SetHeight(133);
+		win.nav.filters.scroll:SetPoint("TOPLEFT", 0, -30);
+		win.nav.filters.menu:OverrideText(win.nav.filters.text:GetText() or L["Filters"]);
         win.search.bg:SetColorTexture(strip[1], strip[2], strip[3], strip[4]);
 
         SetWidgetFont(win.content.chatFrame, hv.content);
@@ -2096,38 +2059,20 @@ local function createHistoryViewer()
     win.nav:SetPoint("TOPLEFT", 18, -47);
     win.nav:SetPoint("BOTTOMLEFT", 18, 18);
     win.nav:SetWidth(200);
-	win.nav.user = DDM.Create_DropDownMenu("WIM3_HistoryUserMenu", win.nav)
-	win.nav.user:SetParent(win.nav)
-    win.nav.user:SetPoint("TOPLEFT", -15, 0);
-    DDM.UIDropDownMenu_SetWidth(win.nav.user, win.nav:GetWidth() - 25);
+    win.nav.user = _G.CreateFrame("DropdownButton", nil, win.nav,
+        "WowStyle1DropdownTemplate");
+    DarkenModernDropdown(win.nav.user);
+    PadModernMenus(win.nav.user);
+    win.nav.user:SetPoint("TOPLEFT", -2, 0);
+    win.nav.user:SetPoint("TOPRIGHT", 2, 0);
+    win.nav.user:SetHeight(26);
 
     -- ---------------------------------------------------------------------
-    -- Multi-level user dropdown.
-    --
-    -- This was a single flat list of every realm, every character and every
-    -- Battle.net friend. LibDropDownMenu sizes a list to fit ALL its buttons
-    -- -- UIDropDownMenu_AddButton ends with listFrame:SetHeight(numButtons *
-    -- buttonHeight + borders) and there is no cap and no scroll frame anywhere
-    -- in the library -- so on an account with a few alts the menu grew past the
-    -- height of the screen and simply clipped, making entries unreachable.
-    --
-    -- We cannot fix that in the library: .pkgmeta pulls LibDropDownMenu as an
-    -- external at `tag: latest`, so any edit is overwritten at package time and
-    -- anything depending on its internals can break under us on any build.
-    --
-    -- So the height is fixed structurally instead, using the library's public
-    -- multi-level support (info.hasArrow + info.menuList, and the level passed
-    -- to the initialize function):
-    --
-    --   Level 1   realms, then Battle.net Friends
-    --   Level 2   a realm's characters / the BN friends
-    --   Level 3   alphabetical buckets, only for groups over MAX_FLAT_ENTRIES
-    --
-    -- Level 3 is the safety valve: it keeps a realm with forty alts, or a long
-    -- friend list, from reintroducing the same overflow one level down.
+    -- Keep large account lists navigable by grouping characters and Battle.net
+    -- friends under realms/sections, then splitting oversized groups into
+    -- alphabetical buckets.
     -- ---------------------------------------------------------------------
     local MAX_FLAT_ENTRIES = 20;
-    local BUCKET_SEP = "|||";
 
     -- Split a sorted array into alphabetical buckets of at most
     -- MAX_FLAT_ENTRIES, labelled by the range they cover ("A - F").
@@ -2180,31 +2125,14 @@ local function createHistoryViewer()
         win.CONVO = "";
         win.FILTER = "";
         win.UpdateUserList();
-        -- SetSelectedValue alone is not enough here. It resolves the
-        -- display text by scanning level 1 for a button whose value
-        -- matches, and in a hierarchical menu the selectable entries live
-        -- at levels 2 and 3, so nothing matches and the selector renders
-        -- blank. Set the text directly; keep SetSelectedValue too so the
-        -- radio ticks still track.
-        DDM.UIDropDownMenu_SetSelectedValue(win.nav.user, value);
-        DDM.UIDropDownMenu_SetText(win.nav.user, win.USERLABEL);
-        if(win.nav.userModern) then
-            win.nav.userModern:OverrideText(win.USERLABEL);
-        end
-        DDM.CloseDropDownMenus();
+        win.nav.user:OverrideText(win.USERLABEL);
     end
     win.nav.user.describeUser = describeUser;
 
     -- Builds the structured model the menu renders from.
     --
-    -- CACHED PER MENU SESSION. The library calls the initialize function again
-    -- for every level, so hovering into a submenu re-enters init(); rebuilding
-    -- the model there would re-walk every conversation on the account on each
-    -- hover. Enumerating Battle.net conversations is inherently a full
-    -- account-wide walk (EnsureAllHistoryLoaded and then a scan of the whole
-    -- tree), so on a large account that turned menu navigation into repeated
-    -- full scans. A menu session always begins at level 1, so that is where we
-    -- rebuild; deeper levels reuse the snapshot.
+    -- MenuUtil generates the complete menu tree at once. Build the account-wide
+    -- snapshot once per menu open rather than rescanning for each entry.
     win.nav.user.getMenuModel = function(rebuild)
         if (not rebuild and win.nav.user._menuModel) then
             return win.nav.user._menuModel;
@@ -2300,253 +2228,70 @@ local function createHistoryViewer()
         return model;
     end
 
-    win.nav.user.init = function(self, level, menuList)
-        self = self or win.nav.user;
-        level = level or 1;
-        local model = win.nav.user.getMenuModel(level == 1);
-        local value = DDM.UIDROPDOWNMENU_MENU_VALUE;
-
-        local function add(info)
-            info.notCheckable = info.notCheckable or info.isTitle or info.hasArrow;
-            DDM.UIDropDownMenu_AddButton(info, level);
+    win.nav.user:SetupMenu(function(_, rootDescription)
+        DarkenModernMenusOnAcquire(rootDescription);
+        local model = win.nav.user.getMenuModel(true);
+        local function isSelected(value)
+            return win.USER == value and not win.USERSUBSET;
         end
-
-        -- Greyed marker appended to any level the selector filter removed
-        -- entries from -- a shortened list must read as filtered, never as
-        -- missing history. Clicking it opens the Filters menu in its normal
-        -- spot (the "hidden by filters -> adjust filters" affordance);
-        -- keepShownOnClick stops the library's own post-click close from
-        -- immediately closing the Filters menu we just opened, so the close
-        -- is done by hand first.
-        local function addFilteredMarker()
-            add({ text = "|cff808080"..L["-- Results Filtered --"].."|r",
-                  notCheckable = true, keepShownOnClick = true,
-                  tooltipTitle = L["Results Filtered"],
-                  tooltipText = L["Click to open the Filters menu."],
-                  tooltipOnButton = true,
-                  func = function()
-                      DDM.CloseDropDownMenus();
-                      win.nav.filters.header:Click();
-                  end });
+        local function addFilteredMarker(parent)
+            parent:CreateButton("|cff808080"..L["-- Results Filtered --"].."|r",
+                function() win.OpenFilterMenu(); end);
         end
-
-        -- Adds either a flat list of entries or, when there are too many, a
-        -- further level of alphabetical buckets.
-        local function addGroup(entries, labelOf, valueOf, bucketTag)
-            if (#entries <= MAX_FLAT_ENTRIES) then
-                for i = 1, #entries do
+        local function addEntries(parent, entries, labelOf, valueOf, bucketTag)
+            if(#entries <= MAX_FLAT_ENTRIES) then
+                for i=1, #entries do
                     local v = valueOf(entries[i]);
-                    add({ text = labelOf(entries[i]), value = v,
-                          func = function() selectValue(v); end });
+                    parent:CreateRadio(labelOf(entries[i]),
+                        isSelected, function() selectValue(v); end, v);
                 end
                 return;
             end
             local buckets = bucketize(entries, labelOf);
-            for i = 1, #buckets do
-                -- Clicking a bucket selects the bucket-wide view: the parent
-                -- scope (realm or Battle.net section) restricted to just this
-                -- bucket's entries -- the same click-selects/hover-drills
-                -- convention every other level follows. Hovering still opens
-                -- the per-entry list at level 3.
+            for i=1, #buckets do
                 local bucket = buckets[i];
                 local subset = {};
-                for j = 1, #bucket.items do
-                    subset[bucket.items[j]] = true;
-                end
-                add({ text = bucket.label, hasArrow = true,
-                      value = bucketTag..BUCKET_SEP..i, menuList = bucketTag..BUCKET_SEP..i,
-                      func = function()
-                          selectValue(bucketTag, subset,
-                                      describeUser(bucketTag).." ("..bucket.label..")");
-                      end });
-            end
-        end
-
-        if (level == 1) then
-            for _, realm in ipairs(model.realmOrder) do
-                -- Clicking the realm itself still selects the realm-wide view;
-                -- hovering opens its characters.
-                add({ text = realm, value = realm, hasArrow = true,
-                      func = function() selectValue(realm); end });
-            end
-            if (#model.bn > 0) then
-                -- Clicking the section itself selects the section-wide view
-                -- (every BN conversation, aggregated across all realms and
-                -- characters) -- the exact analogue of clicking a realm.
-                -- Hovering still opens the per-friend submenu.
-                add({ text = L["Battle.net Friends"], value = BN_PSEUDO_REALM,
-                      hasArrow = true,
-                      func = function() selectValue(BN_PSEUDO_REALM); end });
-            end
-            -- Whole realms hidden, or the BN section gone entirely.
-            if (model.filterActive and (model.filtered.realms
-                or (model.filtered.bn and #model.bn == 0))) then
-                addFilteredMarker();
-            end
-
-        elseif (level == 2) then
-            if (value == BN_PSEUDO_REALM) then
-                addGroup(model.bn,
-                         function(k) return k; end,
-                         function(k) return BN_PSEUDO_REALM.."/"..k; end,
-                         BN_PSEUDO_REALM);
-                if (model.filterActive and model.filtered.bn) then
-                    addFilteredMarker();
-                end
-            elseif (model.realms[value]) then
-                -- No "all characters" entry here: clicking the realm itself at
-                -- level 1 already selects the realm-wide view.
-                local realm = value;
-                addGroup(model.realms[realm],
-                         function(c) return c; end,
-                         function(c) return realm.."/"..c; end,
-                         realm);
-                if (model.filterActive and model.filtered.chars[realm]) then
-                    addFilteredMarker();
-                end
-            end
-
-        elseif (level == 3) then
-            -- An alphabetical bucket: "<groupTag>|||<bucketIndex>".
-            -- NOTE: a literal \0 cannot be used as the separator here. Lua 5.1
-            -- pattern matching stops at an embedded zero in the PATTERN (it
-            -- requires %z for that), so the match would silently return nil and
-            -- level 3 would render empty.
-            local tag, idx = string.match(tostring(value), "^(.*)|||(%d+)$");
-            idx = tonumber(idx);
-            if (tag and idx) then
-                local entries, labelOf, valueOf;
-                if (tag == BN_PSEUDO_REALM) then
-                    entries = model.bn;
-                    labelOf = function(k) return k; end;
-                    valueOf = function(k) return BN_PSEUDO_REALM.."/"..k; end;
-                elseif (model.realms[tag]) then
-                    entries = model.realms[tag];
-                    labelOf = function(c) return c; end;
-                    valueOf = function(c) return tag.."/"..c; end;
-                end
-                if (entries) then
-                    local buckets = bucketize(entries, labelOf);
-                    local bucket = buckets[idx];
-                    if (bucket) then
-                        for i = 1, #bucket.items do
-                            local v = valueOf(bucket.items[i]);
-                            add({ text = labelOf(bucket.items[i]), value = v,
-                                  func = function() selectValue(v); end });
-                        end
-                    end
-                    -- The buckets were built from the already-filtered list,
-                    -- so their contents are complete; the marker just carries
-                    -- the "this group was filtered" notice down a level.
-                    if (model.filterActive
-                        and ((tag == BN_PSEUDO_REALM and model.filtered.bn)
-                             or (tag ~= BN_PSEUDO_REALM and model.filtered.chars[tag]))) then
-                        addFilteredMarker();
-                    end
+                for j=1, #bucket.items do subset[bucket.items[j]] = true; end
+                local bucketLabel = describeUser(bucketTag)
+                    .." ("..bucket.label..")";
+                local sub = parent:CreateButton(bucket.label,
+                    function() selectValue(bucketTag, subset, bucketLabel); end);
+                for j=1, #bucket.items do
+                    local v = valueOf(bucket.items[j]);
+                    sub:CreateRadio(labelOf(bucket.items[j]),
+                        isSelected, function() selectValue(v); end, v);
                 end
             end
         end
-    end
-
-    win.nav.user:SetScript("OnShow", function(self)
-            DDM.UIDropDownMenu_Initialize(self, self.init);
-            DDM.UIDropDownMenu_SetSelectedValue(self, win.USER);
-            -- Prefer the stored label: a bucket selection's "(A - F)" suffix
-            -- cannot be re-derived from win.USER alone.
-            DDM.UIDropDownMenu_SetText(self, win.USERLABEL or self.describeUser(win.USER));
-        end);
-    -- Modern selector: the same menu model rendered through the game's
-    -- current dropdown control (WowStyle1DropdownTemplate + the Menu
-    -- API), the way the Settings panel builds its dropdowns -- radio
-    -- rows, hover-expanding submenus and the chamfered menu frame. The
-    -- classic LibDropDownMenu selector above stays for skins that do
-    -- not opt in (hv.dropdown_style = "modern").
-    local canModernMenus = (_G.MenuUtil and _G.MenuUtil.CreateContextMenu) ~= nil;
-    if(canModernMenus) then
-        local ok, dropdown = pcall(CreateFrame, "DropdownButton", nil, win.nav,
-            "WowStyle1DropdownTemplate");
-        if(ok and dropdown) then
-            win.nav.userModern = dropdown;
-            DarkenModernDropdown(dropdown);
-            PadModernMenus(dropdown);
-            -- Seated on the navigation well's top edge, 2px past its
-            -- sides, so the control's chamfered corners become the
-            -- visual corners and only the dark panel fill sits behind
-            -- the cut. Placed flush against the well's sides, the
-            -- well's square bevel corner shows past the chamfer as a
-            -- bright notch.
-            dropdown:SetPoint("TOPLEFT", -2, 0);
-            dropdown:SetPoint("TOPRIGHT", 2, 0);
-            dropdown:SetHeight(26);
-            dropdown:Hide();
-            dropdown:SetupMenu(function(_, rootDescription)
-                DarkenModernMenusOnAcquire(rootDescription);
-                local model = win.nav.user.getMenuModel(true);
-                local function isSelected(value)
-                    return win.USER == value and not win.USERSUBSET;
-                end
-                local function addFilteredMarker(parent)
-                    parent:CreateButton("|cff808080"..L["-- Results Filtered --"].."|r",
-                        function() win.nav.filters.header:Click(); end);
-                end
-                local function addEntries(parent, entries, labelOf, valueOf, bucketTag)
-                    if(#entries <= MAX_FLAT_ENTRIES) then
-                        for i=1, #entries do
-                            local v = valueOf(entries[i]);
-                            parent:CreateRadio(labelOf(entries[i]),
-                                isSelected, function() selectValue(v); end, v);
-                        end
-                        return;
-                    end
-                    local buckets = bucketize(entries, labelOf);
-                    for i=1, #buckets do
-                        local bucket = buckets[i];
-                        local subset = {};
-                        for j=1, #bucket.items do subset[bucket.items[j]] = true; end
-                        local bucketLabel = describeUser(bucketTag)
-                            .." ("..bucket.label..")";
-                        local sub = parent:CreateButton(bucket.label,
-                            function() selectValue(bucketTag, subset, bucketLabel); end);
-                        for j=1, #bucket.items do
-                            local v = valueOf(bucket.items[j]);
-                            sub:CreateRadio(labelOf(bucket.items[j]),
-                                isSelected, function() selectValue(v); end, v);
-                        end
-                    end
-                end
-                for _, realm in ipairs(model.realmOrder) do
-                    local sub = rootDescription:CreateButton(realm,
-                        function() selectValue(realm); end);
-                    addEntries(sub, model.realms[realm],
-                        function(c) return c; end,
-                        function(c) return realm.."/"..c; end,
-                        realm);
-                    if(model.filterActive and model.filtered.chars[realm]) then
-                        addFilteredMarker(sub);
-                    end
-                end
-                if(#model.bn > 0) then
-                    local sub = rootDescription:CreateButton(L["Battle.net Friends"],
-                        function() selectValue(BN_PSEUDO_REALM); end);
-                    addEntries(sub, model.bn,
-                        function(k) return k; end,
-                        function(k) return BN_PSEUDO_REALM.."/"..k; end,
-                        BN_PSEUDO_REALM);
-                    if(model.filterActive and model.filtered.bn) then
-                        addFilteredMarker(sub);
-                    end
-                end
-                if(model.filterActive and (model.filtered.realms
-                    or (model.filtered.bn and #model.bn == 0))) then
-                    addFilteredMarker(rootDescription);
-                end
-            end);
+        for _, realm in ipairs(model.realmOrder) do
+            local sub = rootDescription:CreateButton(realm,
+                function() selectValue(realm); end);
+            addEntries(sub, model.realms[realm],
+                function(c) return c; end,
+                function(c) return realm.."/"..c; end,
+                realm);
+            if(model.filterActive and model.filtered.chars[realm]) then
+                addFilteredMarker(sub);
+            end
         end
-    end
+        if(#model.bn > 0) then
+            local sub = rootDescription:CreateButton(L["Battle.net Friends"],
+                function() selectValue(BN_PSEUDO_REALM); end);
+            addEntries(sub, model.bn,
+                function(k) return k; end,
+                function(k) return BN_PSEUDO_REALM.."/"..k; end,
+                BN_PSEUDO_REALM);
+            if(model.filterActive and model.filtered.bn) then
+                addFilteredMarker(sub);
+            end
+        end
+        if(model.filterActive and (model.filtered.realms
+            or (model.filtered.bn and #model.bn == 0))) then
+            addFilteredMarker(rootDescription);
+        end
+    end);
 
-    -- The filter-mode menu in the same modern form, opened from the
-    -- filters header as a context menu.
-    local function buildModernFilterMenu(_, rootDescription)
+    local function buildFilterMenu(_, rootDescription)
         DarkenModernMenusOnAcquire(rootDescription);
         local mode = win.FILTERMODE or { kind = "days" };
         rootDescription:CreateRadio(L["No Filter"],
@@ -2586,7 +2331,6 @@ local function createHistoryViewer()
                 win.nav.user._menuModel = nil;
             end);
     end
-    win.BuildModernFilterMenu = buildModernFilterMenu;
 
     win.nav.filters = CreateFrame("Frame", nil, win.nav);
     win.nav.filters:SetPoint("BOTTOMLEFT");
@@ -2603,10 +2347,8 @@ local function createHistoryViewer()
     win.nav.filters.text:SetText(L["Filters"]);
     win.nav.filters.text:SetTextColor(_G.GameFontNormal:GetTextColor());
 
-    -- The header doubles as the filter-MODE selector: clicking it opens a
-    -- small LibDropDownMenu menu (same lib and pattern as the user selector
-    -- above) choosing between the classic all-dates list and a relative
-    -- rolling window. The header text always names the active mode.
+    -- The header doubles as the filter-mode selector. The header text always
+    -- names the active mode.
     win.UpdateFilterHeader = function()
         local mode = win.FILTERMODE;
         local label;
@@ -2618,8 +2360,8 @@ local function createHistoryViewer()
             label = L["No Filter"];
         end
         win.nav.filters.text:SetText(L["Filters"]..": "..label);
-        if(win.nav.filtersModern) then
-            win.nav.filtersModern:OverrideText(L["Filters"]..": "..label);
+        if(win.nav.filters.menu) then
+            win.nav.filters.menu:OverrideText(L["Filters"]..": "..label);
         end
     end
 
@@ -2654,98 +2396,26 @@ local function createHistoryViewer()
             win.nav.filters.scroll:Show();
             win.UpdateDisplay();
         end
-        DDM.CloseDropDownMenus();
     end
 
-    win.nav.filters.menu = DDM.Create_DropDownMenu("WIM3_HistoryFilterMenu", win.nav.filters);
-    win.nav.filters.menu:Hide();   -- context-style menu; the widget itself never shows
-    win.nav.filters.menu.init = function(self, level, menuList)
-        level = level or 1;
-        local mode = win.FILTERMODE or { kind = "days" };
-        local function add(info)
-            DDM.UIDropDownMenu_AddButton(info, level);
-        end
-        if (level == 1) then
-            add({ text = L["No Filter"],
-                  checked = (mode.kind ~= "relative" and mode.kind ~= "metric"),
-                  func = function() win.SetFilterMode({ kind = "days" }); end });
-            add({ text = L["Relative Dates"], notCheckable = true,
-                  hasArrow = true, value = "relative", menuList = "relative" });
-            -- Conversation metrics: each submenu offers thresholds for one
-            -- stat; picking one hides conversations that miss it from the
-            -- conversation list (and, with the toggle below, the menus).
-            for i = 1, #METRIC_ORDER do
-                local metric = METRIC_ORDER[i];
-                add({ text = L[METRIC_LABELS[metric]], notCheckable = true,
-                      hasArrow = true, value = "metric:"..metric,
-                      menuList = "metric:"..metric });
-            end
-            -- Extends the active filter to the character/realm/BN selector
-            -- menus: entries with no passing conversation are hidden (each
-            -- shortened level shows a greyed "-- Results Filtered --" row).
-            -- Inert while No Filter is active.
-            add({ text = L["Apply filter to character menus"],
-                  checked = (win.FILTERSELECTOR and true or false),
-                  isNotRadio = true, keepShownOnClick = true,
-                  func = function()
-                      win.FILTERSELECTOR = not win.FILTERSELECTOR;
-                      -- Only the selector menus follow this toggle; any
-                      -- active filter prunes the conversation list
-                      -- regardless. The menus rebuild lazily from the
-                      -- model on open, so invalidating the model is all
-                      -- that is needed. No list rebuild: that would reset
-                      -- the current selection for no visible change.
-                      win.nav.user._menuModel = nil;
-                  end });
-        elseif (level == 2 and DDM.UIDROPDOWNMENU_MENU_VALUE == "relative") then
-            for i = 1, #RELATIVE_PRESETS do
-                local preset = RELATIVE_PRESETS[i];
-                add({ text = L[preset.label],
-                      checked = (mode.kind == "relative" and mode.days == preset.days),
-                      func = function()
-                          win.SetFilterMode({ kind = "relative",
-                                              days = preset.days,
-                                              label = preset.label });
-                      end });
-            end
-        elseif (level == 2) then
-            local metric = string.match(
-                tostring(DDM.UIDROPDOWNMENU_MENU_VALUE or ""), "^metric:(%a+)$");
-            local presets = metric and METRIC_PRESETS[metric];
-            if (presets) then
-                local function addPreset(op, value)
-                    local text = (op == "lt")
-                                 and string.format(L["Fewer than %d"], value)
-                                 or string.format(L["%d or more"], value);
-                    add({ text = text,
-                          checked = (mode.kind == "metric"
-                                     and mode.metric == metric
-                                     and mode.op == op and mode.value == value),
-                          func = function()
-                              win.SetFilterMode({ kind = "metric",
-                                                  metric = metric,
-                                                  op = op, value = value });
-                          end });
-                end
-                for i = 1, #presets.gte do addPreset("gte", presets.gte[i]); end
-                for i = 1, #presets.lt do addPreset("lt", presets.lt[i]); end
-            end
-        end
-    end
-    DDM.UIDropDownMenu_Initialize(win.nav.filters.menu, win.nav.filters.menu.init, "MENU");
+    win.nav.filters.menu = _G.CreateFrame("DropdownButton", nil,
+        win.nav.filters, "WowStyle1DropdownTemplate");
+    DarkenModernDropdown(win.nav.filters.menu);
+    PadModernMenus(win.nav.filters.menu);
+    win.nav.filters.menu:SetPoint("TOPLEFT", -2, 0);
+    win.nav.filters.menu:SetPoint("TOPRIGHT", 4, 0);
+    win.nav.filters.menu:SetHeight(26);
+    win.nav.filters.menu:Hide();
+    win.nav.filters.menu:SetupMenu(buildFilterMenu);
 
     win.nav.filters.header = CreateFrame("Button", nil, win.nav.filters);
     win.nav.filters.header:SetPoint("TOPLEFT", win.nav.filters.border);
     win.nav.filters.header:SetPoint("BOTTOMRIGHT", win.nav.filters.border);
+    win.OpenFilterMenu = function(owner)
+        win.nav.filters.menu:OpenMenu();
+    end
     win.nav.filters.header:SetScript("OnClick", function(self)
-            local hv = GetSelectedSkin().history_viewer;
-            if(canModernMenus and hv and hv.dropdown_style == "modern") then
-                PadModernMenus(self);
-                local menu = _G.MenuUtil.CreateContextMenu(self, win.BuildModernFilterMenu);
-                DarkenModernMenus(menu);
-            else
-                DDM.ToggleDropDownMenu(1, nil, win.nav.filters.menu, self, 0, 0);
-            end
+            win.OpenFilterMenu(self);
         end);
     win.nav.filters.header:SetScript("OnEnter", function(self)
             if(db.showToolTips == true) then
@@ -2756,25 +2426,6 @@ local function createHistoryViewer()
     win.nav.filters.header:SetScript("OnLeave", function(self)
             _G.GameTooltip:Hide();
         end);
-
-    -- The filter-mode selector as the same modern dropdown control the
-    -- character selector uses, replacing the header band while the skin
-    -- opts in. It spans the same column the character dropdown does
-    -- (2px past the well edges, matching its chamfered silhouette).
-    if(canModernMenus and win.nav.userModern) then
-        local ok, dropdown = pcall(CreateFrame, "DropdownButton", nil,
-            win.nav.filters, "WowStyle1DropdownTemplate");
-        if(ok and dropdown) then
-            win.nav.filtersModern = dropdown;
-            DarkenModernDropdown(dropdown);
-            PadModernMenus(dropdown);
-            dropdown:SetPoint("TOPLEFT", -2, 0);
-            dropdown:SetPoint("TOPRIGHT", 4, 0);
-            dropdown:SetHeight(26);
-            dropdown:Hide();
-            dropdown:SetupMenu(buildModernFilterMenu);
-        end
-    end
 
     win.nav.filters.scroll = CreateFrame("ScrollFrame", "WIM3_HistoryFilterListScroll", win.nav.filters, "FauxScrollFrameTemplate");
     win.nav.filters.scroll:SetPoint("TOPLEFT", 0, -22);
