@@ -1,8 +1,5 @@
 local WIM = WIM;
 
-local DDM = WIM.libs.DropDownMenu;
-DDM.SOUNDKIT = SOUNDKIT -- temporary fix until LibDropDownMenu is patched
-
 -- imports
 local _G = _G;
 local table = table;
@@ -10,33 +7,14 @@ local string = string;
 local pairs = pairs;
 local type = type;
 local pcall = pcall;
-local UIDropDownMenu_AddButton = DDM.UIDropDownMenu_AddButton;
-local UIDropDownMenu_CreateInfo = DDM.UIDropDownMenu_CreateInfo
-local UIDropDownMenu_Initialize = DDM.UIDropDownMenu_Initialize;
-local ToggleDropDownMenu = DDM.ToggleDropDownMenu;
+local MenuUtil = MenuUtil;
 
 -- set namespace
 setfenv(1, WIM);
 
-local menuFrame = DDM.Create_DropDownMenu("WIM3_ContextMenu", _G.UIParent)
-menuFrame:SetParent(_G.UIParent);
-menuFrame:SetPoint("TOP", -80, -200);
-menuFrame:Hide();
-
  ctxMenu = {};
 
 local MENU_ID = 0;
-
-local CurMenu;
-
-local function getMenuByTitle(text)
-    for key, val in pairs(ctxMenu) do
-        if(val.text == text) then
-            return key;
-        end
-    end
-    return;
-end
 
 local function addMenuItem(tag, info)
     -- required checks
@@ -97,41 +75,6 @@ local function addMenuItem(tag, info)
     return item;
 end
 
-local function initializeMenu(frame, level, menuTable)
-    level = level or DDM.UIDROPDOWNMENU_MENU_LEVEL;
-    if(level > 1 and DDM.UIDROPDOWNMENU_MENU_VALUE) then
-        CurMenu = ctxMenu[DDM.UIDROPDOWNMENU_MENU_VALUE];
-    end
-    if(not CurMenu) then
-        dPrint("ContextMenu Error - Menu not set.");
-        return; -- menu not set
-    end
-    dPrint("Initializing Menu - level "..level);
-    local items = CurMenu.menuTable;
-    if(not items) then
-        return;
-    end
-    for i=1, #items do
-        local info = {};
-        for key, val in pairs(ctxMenu[items[i]]) do
-            info[key] = val;
-        end
-        -- hidden may be a function, so visibility can depend on live
-        -- state (the options-style toggle hides while a modern-only
-        -- skin is active).
-        local hidden = ctxMenu[items[i]].hidden;
-        if(type(hidden) == "function") then hidden = hidden(); end
-        if(not hidden) then
-            if(type(info.hidden) == "function") then info.hidden = nil; end
-            UIDropDownMenu_AddButton(info, level);
-        end
-    end
-end
-
--- Renders a registered menu tree through the game's Menu API instead
--- of LibDropDownMenu, drawing the chamfered context-menu frame current
--- right-click menus use. Chosen by PopContextMenu when the selected
--- skin asks for it (skin.menu.style == "context").
 local function describeItems(menu, description)
     local items = menu.menuTable;
     if(not items) then return; end
@@ -193,7 +136,7 @@ function GetMenuGrowthAnchor(region)
     return vert..horiz, oppVert..oppHoriz;
 end
 
-function PopContextMenu(tag, parent)
+function PopContextMenu(tag, parent, point, relPoint)
     if(type(tag) ~= "string") then
         return;
     end
@@ -205,10 +148,8 @@ function PopContextMenu(tag, parent)
         if(WIM.Menu) then
             WIM.Menu:Hide();
         end
-        local skin = GetSelectedSkin and GetSelectedSkin();
-        if(skin and skin.menu and skin.menu.style == "context"
-                and _G.MenuUtil and _G.MenuUtil.CreateContextMenu) then
-            DDM.CloseDropDownMenus();
+
+        if(MenuUtil and MenuUtil.CreateContextMenu) then
             local owner = parent;
             if(type(owner) == "string") then owner = _G[owner]; end
             if(PadModernMenus and owner) then
@@ -217,7 +158,7 @@ function PopContextMenu(tag, parent)
             -- The returned frame is kept reachable for /wim snap, as
             -- the styling reference for WIM's own menus (the pooled
             -- frame persists, configured, after the menu closes).
-            _G.WIM_LastModernMenu = _G.MenuUtil.CreateContextMenu(
+            _G.WIM_LastModernMenu = MenuUtil.CreateContextMenu(
                 owner or _G.UIParent,
                 function(_, rootDescription)
                     if(DarkenModernMenusOnAcquire) then
@@ -240,10 +181,13 @@ function PopContextMenu(tag, parent)
             -- instead of the manager's default direction.
             local menu = _G.WIM_LastModernMenu;
             if(menu and menu.ClearAllPoints and owner) then
-                local point, relPoint = GetMenuGrowthAnchor(owner);
+                local _point, _relPoint = GetMenuGrowthAnchor(owner);
+				if (point and relPoint) then
+					_point, _relPoint = point, relPoint;
+				end
                 pcall(function()
                     menu:ClearAllPoints();
-                    menu:SetPoint(point, owner, relPoint);
+                    menu:SetPoint(_point, owner, _relPoint);
                 end);
             end
             -- Clients that paint the classic-styled menu variants
@@ -254,14 +198,7 @@ function PopContextMenu(tag, parent)
             _G.PlaySound(1115);
             return;
         end
-        DDM.CloseDropDownMenus();
-        CurMenu = id;
-        DDM.UIDROPDOWNMENU_MENU_VALUE = nil;
-        UIDropDownMenu_Initialize(menuFrame, initializeMenu);
-        ToggleDropDownMenu(1, 1, menuFrame, parent, 0, 0);
-        DDM.UIDropDownMenu_SetButtonWidth(menuFrame, 25);
-		DDM.UIDropDownMenu_SetWidth(menuFrame, 25, 5);
-        _G.PlaySound(1115);
+
     else
         dPrint("Menu ["..tag.."] not found!")
     end

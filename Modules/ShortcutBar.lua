@@ -410,7 +410,6 @@ end
 RegisterShortcut("location", L["Player Location"], {
 	type = "whisper",
 	OnClick = function(self, button)
-		libs.DropDownMenu.CloseDropDownMenus();
 		if (button == "LeftButton") then
 			local currentSelf = self;
 

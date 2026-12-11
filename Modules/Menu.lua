@@ -1344,7 +1344,6 @@ local function createMenu()
         -- community name one line after OnWindowCreated refreshed this
         -- menu, so rebuild the labels every time the menu opens.
         self:Refresh();
-        libs.DropDownMenu.CloseDropDownMenus();
     end);
 
 	menu.PseudoHide = function(self)

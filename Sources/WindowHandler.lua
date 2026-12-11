@@ -964,17 +964,6 @@ local function MessageWindow_Frame_OnUpdate(self, elapsed)
 	end
 end
 
--- local function MessageWindow_MsgBox_OnMouseUp()
---    CloseDropDownMenus();
---    if(arg1 == "RightButton") then
---        WIM_MSGBOX_MENU_CUR_USER = this:GetParent().theUser;
---        UIDropDownMenu_Initialize(WIM_MsgBoxMenu, WIM_MsgBoxMenu_Initialize);
---        ToggleDropDownMenu(1, nil, WIM_MsgBoxMenu, this, 0, 0);
---    end
--- end
-
-
-
 local function loadHandlers(obj)
 	local widgets = obj.widgets;
 	for widget, tbl in pairs(Widget_Triggers) do
@@ -2748,50 +2737,50 @@ RegisterWidgetTrigger("msg_box", "whisper,chat,w2w,demo", "OnEscapePressed", fun
 end);
 
 RegisterWidgetTrigger("msg_box", "whisper,chat,w2w,demo", "OnUpdate", function(self)
-		if(self.setText == 1) then
-			self.setText = 0;
-			self:SetText(self.textToSet or "");
-			self.textToSet = "";
-		end
-	end);
+	if (self.setText == 1) then
+		self.setText = 0;
+		self:SetText(self.textToSet or "");
+		self.textToSet = "";
+	end
+end);
 
 RegisterWidgetTrigger("msg_box", "whisper,chat,w2w", "OnEditFocusGained", function(self)
-                                EditBoxInFocus = self;
-                end);
+	EditBoxInFocus = self;
+end);
 RegisterWidgetTrigger("msg_box", "whisper,chat,w2w", "OnEditFocusLost", function(self)
-								_EditBoxInFocus = EditBoxInFocus -- temporary reference
-                                EditBoxInFocus = nil;
-                end);
+	_EditBoxInFocus = EditBoxInFocus     -- temporary reference
+	EditBoxInFocus = nil;
+end);
 RegisterWidgetTrigger("msg_box", "whisper,chat,w2w", "OnMouseUp", function(self, button)
-                                libs.DropDownMenu.CloseDropDownMenus();
-                                if(button == "RightButton") then
-                                                PopContextMenu("MENU_MSGBOX", self);
-                                else
- --                                               DisplayTutorial(L["Right-Mouse Click!"], L["There might be useful tools hidden under the message box. Right-Click to see them!"]);
-                                end
-                end);
+	if (button == "RightButton") then
+		PopContextMenu("MENU_MSGBOX", self, "TOPLEFT", "BOTTOMLEFT");
+	else
+		-- DisplayTutorial(L["Right-Mouse Click!"], L["There might be useful tools hidden under the message box. Right-Click to see them!"]);
+	end
+end);
 RegisterWidgetTrigger("msg_box", "whisper,chat,w2w", "OnMouseDown", function(self, button)
-                                MSG_CONTEXT_MENU_EDITBOX = self;
-                end);
+	MSG_CONTEXT_MENU_EDITBOX = self;
+end);
 
 RegisterWidgetTrigger("msg_box", "whisper,w2w", "OnTabPressed", function(self)
-                if(db.tabAdvance and not _G.IsShiftKeyDown()) then
-                		-- Get the current whisper target
-                		local win = getParentMessageWindow(self)
-                		local whisperTarget = win.isBN and win.toonName or win.theUser
-                		local chatType = win.isBN and "BN_WHISPER" or "WHISPER"
-                		-- Lookup the next whisper target
-                		local ok, nextWhisperTarget = _G.pcall(_G.ChatFrameUtil and _G.ChatFrameUtil.GetNextTellTarget or _G.ChatEdit_GetNextTellTarget, whisperTarget, chatType)
+	if (db.tabAdvance and not _G.IsShiftKeyDown()) then
+		-- Get the current whisper target
+		local win = getParentMessageWindow(self)
+		local whisperTarget = win.isBN and win.toonName or win.theUser
+		local chatType = win.isBN and "BN_WHISPER" or "WHISPER"
+		-- Lookup the next whisper target
+		local ok, nextWhisperTarget = _G.pcall(
+		_G.ChatFrameUtil and _G.ChatFrameUtil.GetNextTellTarget or _G.ChatEdit_GetNextTellTarget, whisperTarget, chatType)
 
-                		if ok and nextWhisperTarget and nextWhisperTarget ~= "" and not HasAnySecretValues(nextWhisperTarget) then
-                			win = GetWhisperWindowByUser(nextWhisperTarget);
-                			chatType = win.isBN and "BN_WHISPER" or "WHISPER"
-                			win:Hide();
-                			win:Pop(true); -- force popup
-                			win.widgets.msg_box:SetFocus();
-                		end
-                end
-	end);
+		if ok and nextWhisperTarget and nextWhisperTarget ~= "" and not HasAnySecretValues(nextWhisperTarget) then
+			win = GetWhisperWindowByUser(nextWhisperTarget);
+			chatType = win.isBN and "BN_WHISPER" or "WHISPER"
+			win:Hide();
+			win:Pop(true);        -- force popup
+			win.widgets.msg_box:SetFocus();
+		end
+	end
+end);
 
 -- must be handled on key down in order to allow protected functions to be called (predicated by user interaction, such as typing).
 -- might have to add options for keyboard type selection for users not using a standard QWERTY keyboard.
@@ -2970,11 +2959,11 @@ escapeFrame:Show();
 local info = {};
 info.text = "MENU_MSGBOX";
 local msgBoxMenu = AddContextMenu(info.text, info);
-                info = {};
-                info.text = _G.CANCEL;
-                info.notCheckable = true;
-                info.func = function() libs.DropDownMenu.CloseDropDownMenus(); end
-                msgBoxMenu:AddSubItem(AddContextMenu("MENU_CANCEL", info));
+info = {};
+info.text = _G.CANCEL;
+info.notCheckable = true;
+info.func = function() end
+msgBoxMenu:AddSubItem(AddContextMenu("MENU_CANCEL", info));
 
 
 local function toggleWindows (type)
