@@ -319,6 +319,21 @@ local function getWhisperWindowByUser(user, isBN, bnID, fromEvent)
         Windows[safeName(user)] = CreateWhisperWindow(user, function(win)
 			win.isBN = isBN;
 			win.bn = win.bn or {};
+
+			-- check cached player info.
+			if not isBN and modules.PlayerCache then
+				local info = modules.PlayerCache:GetPlayerInfo(user);
+				if info then
+					modules.PlayerCache:TouchMajor(user);
+					win.class = info.class and constants.classes.GetClassByTag(info.class) or win.class;
+					win.level = info.level or win.level;
+					win.race = info.race or win.race;
+					win.guild = info.guild or win.guild;
+					win:UpdateIcon();
+					win:UpdateCharDetails();
+				end
+			end
+
 			if(db.whoLookups or lists.gm[safeName(user)] or win.isBN) then
 				win:SendWho(); -- send who request
 			end
@@ -687,6 +702,20 @@ local function learnFromGUID(win, guid)
         Race = race or win.race,
         Zone = win.location
     });
+end
+
+-- Player info was cached, if there's a window for that player, update it with the new info.
+function WhisperEngine:OnPlayerInfoCached(player, info)
+	local obj = Windows[safeName(player)];
+    if(obj and obj.type == "whisper") then
+		modules.PlayerCache:TouchMajor(player);
+        obj.class = info.class and constants.classes.GetClassByTag(info.class) or obj.class;
+		obj.level = info.level or obj.level;
+		obj.race = info.race or obj.race;
+		obj.guild = info.guild or obj.guild;
+		obj:UpdateIcon();
+		obj:UpdateCharDetails();
+    end
 end
 
 function WhisperEngine:CHAT_MSG_WHISPER(...)
