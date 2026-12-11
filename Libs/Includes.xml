@@ -6,8 +6,5 @@
 
 <Include file="LibChatAnims\LibChatAnims.xml"/>
 <Include file="LibSharedMedia-3.0\lib.xml"/>
-<Include file="LibDropDownMenu\LibDropDownMenu.xml"/>
 
-<!-- compatibility -->
-<Include file="compat\LibDropDownMenu.lua"/>
 </Ui>

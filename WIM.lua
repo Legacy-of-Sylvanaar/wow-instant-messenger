@@ -64,13 +64,12 @@ local Events = {};
 -- .pkgmeta), so a plain source checkout used to die here with nothing
 -- but "attempt to call a nil value" errors to explain it.
 local SML = _G.LibStub and _G.LibStub:GetLibrary("LibSharedMedia-3.0", true);
-local DropDownMenu = _G.LibStub and _G.LibStub:GetLibrary("LibDropDownMenu", true);
-if(not SML or not DropDownMenu) then
-    _G.DEFAULT_CHAT_FRAME:AddMessage("|cffff2020WIM could not load:|r the packaged libraries are missing. Install a packaged release; a plain source checkout does not include the Libs folder.");
+
+if(not SML) then
+    _G.DEFAULT_CHAT_FRAME:AddMessage("|cffff2020WIM could not load:|r LibSharedMedia-3.0 is missing. Install a packaged release; a plain source checkout does not include the Libs folder.");
     do return end;
 end
 libs.SML = SML;
-libs.DropDownMenu = DropDownMenu;
 
 -- create a frame to moderate events and frame updates.
     local workerFrame = CreateFrame("Frame", "WIM_workerFrame");
