@@ -2,7 +2,8 @@
 ..\FrameXML\UI.xsd">
 
     <Script file="BuildInfo.lua"/>
-    <Script file="WhisperEngine.lua"/>
+	<Script file="PlayerCache.lua"/>
+	<Script file="WhisperEngine.lua"/>
     <Script file="ChatEngine.lua"/>
     <Script file="MinimapIcon.lua"/>
     <Script file="URLHandler.lua"/>
