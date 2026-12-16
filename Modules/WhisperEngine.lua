@@ -1152,7 +1152,7 @@ if ChatFrameUtil and ChatFrameUtil.ActivateChat then
 
 		hooksecurefunc(editBox, "UpdateHeader", editBoxUpdateHeader);
 		hooksecurefunc(editBox, "ProcessChatType", function(self, msg, index, send)
-			if index == "REPLY" then
+			if not IsSecretValue(index) and index == "REPLY" then
 				replyTellHook(
 					db.pop_rules.whisper.replyIncludesSent and lastToldTargetUpdated > lastTellTargetUpdated,
 					msg
