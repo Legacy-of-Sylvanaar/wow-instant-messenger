@@ -93,6 +93,53 @@ function bnet.GetBNFriendNames(id)
 	return accountName, battleTag, characterName, privateBattleTag; -- 2, 3, 4
 end
 
+-- True when a name would draw as nothing. Protected |K names are opaque to Lua and
+-- can still render empty, so those are measured.
+local measure;
+local function isBlankName(name)
+	if IsSecretValue(name) then
+		return false;
+	end
+	if type(name) ~= "string" or not name:find("%S") then
+		return true;
+	end
+	if not name:find("|K", 1, true) then
+		return false;
+	end
+	if not measure then
+		local frame = _G.CreateFrame("Frame");
+		frame:Hide();
+		measure = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal");
+	end
+	measure:SetText(name);
+	local width = measure:GetStringWidth();
+	return not IsSecretValue(width) and width == 0;
+end
+
+-- The player's own Battle.net id, link name and display name. The client can return
+-- a blank account name for the player, and a link without text is drawn as raw
+-- "|HBNplayer::..." code, so neither name is ever blank.
+function bnet.GetOwnNames()
+	local _, ownTag, bnID = _G.BNGetInfo();
+	local accountName, battleTag = bnet.GetBNFriendNames(bnID);
+
+	if isBlankName(ownTag) then
+		ownTag = battleTag;
+	elseif not isBlankName(battleTag) and battleTag ~= ownTag then
+		accountName = nil; -- the id resolved to somebody else
+	end
+
+	local character = _G.UnitName("player");
+	local shortTag = not isBlankName(ownTag) and string.split("#", ownTag) or nil;
+	local safeName = isBlankName(shortTag) and character or shortTag;
+
+	if isBlankName(accountName) then
+		accountName = safeName;
+	end
+
+	return bnID or 0, accountName, WIM.db.streamMode and safeName or accountName;
+end
+
 -- find the Battle.net account id for a name.
 -- BNet_GetBNetIDAccount only knows online friends, so fall back to scanning the
 -- whole friend list when the name is a BattleTag.

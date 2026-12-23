@@ -2867,9 +2867,7 @@ RegisterMessageFormatting(L["Default"], function(smf, event, ...)
 		"|h" .. applyBracket(2) .. ": " .. arg1;
 	elseif (event == "CHAT_MSG_BN_WHISPER_INFORM") then
 		arg11 = arg11 or 0;
-		local bnID = select(3, _G.BNGetInfo());
-		local accountName, _, _, privateBattleTag = utils.bnet.GetBNFriendNames(bnID);
-		local name = WIM.db.streamMode and privateBattleTag or accountName;
+		local bnID, accountName, name = utils.bnet.GetOwnNames();
 		return applyBracket() ..
 		"|HBNplayer:" ..
 		accountName .. ":" .. bnID ..
